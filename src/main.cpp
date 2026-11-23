@@ -41,12 +41,10 @@ struct CommandLineOptions {
                                  cl::ValueDisallowed, cl::cat(category)};
     cl::opt<std::string> tosaFlatbufferSchema{"tosa-flatbuffer-schema", cl::desc("path to the tosa FlatBuffer schema"),
                                               cl::cat(category)};
-#ifdef BLOCK_SCALED_TENSOR
     cl::opt<std::string> targetTosaVersion{
         "target-tosa-version",
         cl::desc("Set the target TOSA import ceiling for VGF output (ignored with --tosa-flatbuffer)"),
         cl::cat(category)};
-#endif
     cl::opt<bool> dumpMlir{"dump-mlir", cl::desc("Dump MLIR between each pass to std error"), cl::ValueDisallowed,
                            cl::cat(category)};
     cl::opt<bool> emitDebugInfo{"emit-debug-info", cl::desc("Produce debug info instructions in SPIR-V assembly"),
@@ -142,11 +140,9 @@ int main(int argc, const char *argv[]) {
     options.filename_output = args.output;
     options.tosa_serialize = args.tosaFlatbuffer;
     options.tosa_fb_schema = options.tosa_serialize ? args.tosaFlatbufferSchema.getValue() : "";
-#ifdef BLOCK_SCALED_TENSOR
     if (args.targetTosaVersion.getNumOccurrences() > 0) {
         options.target_tosa_version = args.targetTosaVersion.getValue();
     }
-#endif
     options.dump_mlir = args.dumpMlir;
     options.emit_debug_info = args.emitDebugInfo;
     options.disable_replicated_composites = args.disableReplicatedComposites;

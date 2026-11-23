@@ -12,9 +12,7 @@
 #include "vgf_builder.hpp"
 #include "llvm/ADT/STLExtras.h"
 
-#ifdef BLOCK_SCALED_TENSOR
-#    include "tosa_serialization_handler.h"
-#endif
+#include "tosa_serialization_handler.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -30,7 +28,6 @@ namespace mlir::model_converter_passes {
 #include "passes.hpp.inc"
 namespace {
 
-#ifdef BLOCK_SCALED_TENSOR
 // TODO: Move block-scaled constant extraction into the VGF constants pass in LLVM/MLIR.
 struct BlockScaledConstant {
     mlir::Type valueType;
@@ -155,7 +152,6 @@ mlir::FailureOr<BlockScaledConstant> extractBlockScaledConst(mlir::tosa::ConstOp
     }
     return constant;
 }
-#endif
 
 class VGFConstantsPass : public impl::VGFConstantsPassBase<VGFConstantsPass> {
   public:
@@ -206,7 +202,6 @@ class VGFConstantsPass : public impl::VGFConstantsPassBase<VGFConstantsPass> {
 
         for (auto &[id, constOp] : constantsById) {
             const ShapedType type = convertShapedType(constOp.getResult().getType());
-#ifdef BLOCK_SCALED_TENSOR
             if (llvm::isa<tosa::BlockScaledType>(type.getElementType())) {
                 if (constOp->hasAttr("constant_2_4_sparse_on_dimension")) {
                     return constOp.emitError("block-scaled graph constants cannot be sparse");
@@ -233,7 +228,6 @@ class VGFConstantsPass : public impl::VGFConstantsPassBase<VGFConstantsPass> {
                 }
                 continue;
             }
-#endif
 
             VGFBuilder::VkFormat vkFormat;
             if (requiresBlockScaling(type.getElementType()) ||

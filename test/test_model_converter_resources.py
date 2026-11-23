@@ -357,7 +357,6 @@ module attributes {{spirv.target_env = {target_env}}} {{
         ("ocp_int8", VK_FORMAT_R8_SFLOAT_FPENCODING_MXINT8_ARM),
     ],
 )
-@pytest.mark.usefixtures("block_scaled_tensors_enabled")
 @pytest.mark.parametrize("dialect", ["spirv", "tosa"])
 def test_scaled_graph_resources(
     model_converter_exe_path, value_type, value_format, dialect
@@ -431,7 +430,6 @@ def test_scaled_graph_resources(
         ),
     ],
 )
-@pytest.mark.usefixtures("block_scaled_tensors_enabled")
 @pytest.mark.parametrize("dialect", ["spirv", "tosa"])
 def test_scaled_compute_resources(
     model_converter_exe_path, value_type, value_format, value_format_name, dialect
@@ -500,7 +498,6 @@ def test_scaled_compute_resources(
         ),
     ],
 )
-@pytest.mark.usefixtures("block_scaled_tensors_enabled")
 def test_unsupported_scaled_resources(
     model_converter_exe_path, tmp_path, mlir, diagnostic
 ):

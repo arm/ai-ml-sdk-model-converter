@@ -168,6 +168,7 @@ set(CONVERTER_PASS_LIB_DEPENDENCIES
     MLIRTosaToSPIRVTosa
     MLIRTransforms
     VGF::vgf
+    tosa::tosa_serialization_lib
 )
 
 set(CONVERTER_DRIVER_LIB_DEPENDENCIES
@@ -183,15 +184,11 @@ set(CONVERTER_DRIVER_LIB_DEPENDENCIES
 add_library(model-converter-passes-lib STATIC ${CONVERTER_PASS_LIB_SOURCES})
 target_compile_definitions(model-converter-passes-lib PRIVATE
     $<$<BOOL:${MODEL_CONVERTER_LOG_TRACE_MASK}>:LOG_TRACE_ENABLE=${MODEL_CONVERTER_LOG_TRACE_MASK}>
-    $<$<BOOL:${BLOCK_SCALED_TENSOR}>:BLOCK_SCALED_TENSOR>
 )
 target_include_directories(model-converter-passes-lib PUBLIC src)
 target_include_directories(model-converter-passes-lib SYSTEM PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(model-converter-passes-lib PUBLIC ${CONVERTER_PASS_LIB_DEPENDENCIES})
-if(BLOCK_SCALED_TENSOR)
-    target_link_libraries(model-converter-passes-lib PUBLIC tosa::tosa_serialization_lib)
-    target_compile_options(model-converter-passes-lib PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/Zc:preprocessor>)
-endif()
+target_compile_options(model-converter-passes-lib PRIVATE $<$<CXX_COMPILER_ID:MSVC>:/Zc:preprocessor>)
 model_converter_configure_target(model-converter-passes-lib)
 
 add_dependencies(model-converter-passes-lib
@@ -203,7 +200,6 @@ add_dependencies(model-converter-passes-lib
 add_library(model-converter-driver-lib STATIC "src/compiler.cpp")
 target_compile_definitions(model-converter-driver-lib PRIVATE
     $<$<BOOL:${MODEL_CONVERTER_LOG_TRACE_MASK}>:LOG_TRACE_ENABLE=${MODEL_CONVERTER_LOG_TRACE_MASK}>
-    $<$<BOOL:${BLOCK_SCALED_TENSOR}>:BLOCK_SCALED_TENSOR>
 )
 target_include_directories(model-converter-driver-lib PUBLIC src)
 target_include_directories(model-converter-driver-lib SYSTEM PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
@@ -211,9 +207,6 @@ target_link_libraries(model-converter-driver-lib PUBLIC ${CONVERTER_DRIVER_LIB_D
 model_converter_configure_target(model-converter-driver-lib)
 
 add_executable(model-converter "src/main.cpp")
-target_compile_definitions(model-converter PRIVATE
-    $<$<BOOL:${BLOCK_SCALED_TENSOR}>:BLOCK_SCALED_TENSOR>
-)
 target_link_libraries(model-converter PRIVATE model-converter-driver-lib)
 model_converter_configure_target(model-converter)
 

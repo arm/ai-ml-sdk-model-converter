@@ -93,7 +93,6 @@ getSegmentBindings(const std::map<SegmentId, std::vector<BindingSlotRef>> &bindi
 
 } // namespace
 
-#ifdef BLOCK_SCALED_TENSOR
 namespace {
 struct ScaledTensorTypeInfo {
     Type valueType;
@@ -166,7 +165,6 @@ LogicalResult ResourcePlanner::addScaledTensorConfigToComputeView(Value value, S
     view.scaledTensorConfig = info->config;
     return success();
 }
-#endif
 
 ResourcePlanner::ResourcePlanner(vgf::SequenceOp &sequenceOp)
     : _sequenceOp(sequenceOp), _sequenceOutputOp(sequenceOp.front().getTerminator()),
@@ -243,7 +241,6 @@ FailureOr<ResourceViewKey> ResourcePlanner::getResourceViewFromType(Value value,
         return _sequenceOp.emitError("unsupported type for ") << role << " in segment " << segmentName;
     }
     std::optional<ScaledTensorConfigValues> scaledTensorConfig;
-#ifdef BLOCK_SCALED_TENSOR
     if (llvm::isa<tosa::BlockScaledType, spirv::TensorScaledBlockArmType>(type)) {
         auto info = decodeScaledTensorType(type, _sequenceOp, role, segmentName);
         if (failed(info)) {
@@ -252,7 +249,6 @@ FailureOr<ResourceViewKey> ResourcePlanner::getResourceViewFromType(Value value,
         type = info->valueType;
         scaledTensorConfig = info->config;
     }
-#endif
 
     if (VGFBuilder::mlirTypeToVkFormat(type, vkFormat, isUnsignedValue(value)).failed()) {
         return _sequenceOp.emitError("unsupported type for ") << role << " in segment " << segmentName;
@@ -275,11 +271,9 @@ FailureOr<ResourceViewKey> ResourcePlanner::getResourceViewFromShaderPlaceholder
         return _sequenceOp.emitError("unknown Vulkan value format ")
                << llvm::cast<StringAttr>(format).getValue() << " for " << role << " in segment " << segmentName;
     }
-#ifdef BLOCK_SCALED_TENSOR
     if (failed(addScaledTensorConfigToComputeView(value, role, segmentName, view))) {
         return failure();
     }
-#endif
     switch (view.vkFormat) {
     case VGFBuilder::VK_FORMAT_OCPMXFP_32_SFLOAT_BLOCK_FPENCODING_FLOAT6E2M3_ARM:
     case VGFBuilder::VK_FORMAT_OCPMXFP_32_SFLOAT_BLOCK_FPENCODING_FLOAT6E3M2_ARM:
