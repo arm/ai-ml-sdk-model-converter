@@ -17,8 +17,6 @@ from vgf_decoder import VK_FORMAT_R8_SFLOAT_FPENCODING_FLOAT8E4M3_ARM
 from vgf_decoder import VK_FORMAT_R8_SFLOAT_FPENCODING_FLOAT8E5M2_ARM
 from vgf_decoder import VK_FORMAT_R8_SFLOAT_FPENCODING_MXINT8_ARM
 
-pytestmark = pytest.mark.usefixtures("block_scaled_tensors_enabled")
-
 
 def block_scaled_const_mlir(value_type, shape, values, scales):
     assert len(values) == math.prod(shape)

@@ -28,6 +28,8 @@
 
 ### Build, Packaging & Dependencies
 
+- Updated the bundled LLVM patch to match the internal dependency, enabling
+  block-scaled tensors and TOSA import version selection in public builds.
 - Disabled optional LLVM zstd support by default to avoid linking wheels
   against host libraries that require a newer operating system version.
 - Locked development and test dependencies with `uv.lock` in place of the
