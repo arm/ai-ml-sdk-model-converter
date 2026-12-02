@@ -107,8 +107,8 @@ mlir::FailureOr<BlockScaledConstant> extractBlockScaledConst(mlir::tosa::ConstOp
     if (!mlir::isa<mlir::Float8E8M0FNUType>(blockScaledType.getScaleType())) {
         return constOp.emitError("block-scaled CONST scale type must be E8M0");
     }
-    if (!mlir::isa<mlir::Float8E4M3FNType, mlir::Float8E5M2Type, mlir::Float6E3M2FNType, mlir::Float6E2M3FNType,
-                   mlir::Float4E2M1FNType, mlir::tosa::mxint8Type, mlir::OCPInt8Type>(blockScaledType.getValueType())) {
+    const auto valueType = blockScaledType.getValueType();
+    if (!requiresBlockScaling(valueType) && !mlir::isa<mlir::Float8E4M3FNType, mlir::Float8E5M2Type>(valueType)) {
         return constOp.emitError("block-scaled CONST has an unsupported value type");
     }
 
@@ -127,12 +127,8 @@ mlir::FailureOr<BlockScaledConstant> extractBlockScaledConst(mlir::tosa::ConstOp
         return constOp.emitError("block-scaled CONST value payload does not contain one host byte per logical value");
     }
 
-    BlockScaledConstant constant{blockScaledType.getValueType(),
-                                 blockScaledType.getScaleType(),
-                                 std::vector<int64_t>(shape),
-                                 {blockSize},
-                                 {},
-                                 {}};
+    BlockScaledConstant constant{
+        valueType, blockScaledType.getScaleType(), std::vector<int64_t>(shape), {blockSize}, {}, {}};
     if (values.isSplat()) {
         constant.valueBytes.assign(elementCount, static_cast<uint8_t>(rawValues.front()));
     } else {

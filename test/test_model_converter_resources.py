@@ -241,7 +241,7 @@ def test_float_io_resource_formats(
 
 def scaled_element_type(value_type, scale_type="f8E8M0FNU", block=32, dialect="spirv"):
     if dialect == "tosa":
-        value_type = "!tosa.mxint8" if value_type == "ocp_int8" else value_type
+        value_type = "!tosa.mxint8" if value_type == "mxi8" else value_type
         return f"!tosa.block_scaled<BLOCK_SHAPE_{block}:{scale_type}:{value_type}>"
     return f"!spirv.arm.tensor_scaled_block<{value_type}, {scale_type}, [{block}]>"
 
@@ -354,7 +354,7 @@ module attributes {{spirv.target_env = {target_env}}} {{
             "f4E2M1FN",
             VK_FORMAT_OCPMXFP_32_SFLOAT_BLOCK_FPENCODING_FLOAT4E2M1_ARM,
         ),
-        ("ocp_int8", VK_FORMAT_R8_SFLOAT_FPENCODING_MXINT8_ARM),
+        ("mxi8", VK_FORMAT_R8_SFLOAT_FPENCODING_MXINT8_ARM),
     ],
 )
 @pytest.mark.parametrize("dialect", ["spirv", "tosa"])
@@ -424,7 +424,7 @@ def test_scaled_graph_resources(
             "VK_FORMAT_R8_SFLOAT_FPENCODING_FLOAT8E4M3_ARM",
         ),
         (
-            "ocp_int8",
+            "mxi8",
             VK_FORMAT_R8_SFLOAT_FPENCODING_MXINT8_ARM,
             "VK_FORMAT_R8_SFLOAT_FPENCODING_MXINT8_ARM",
         ),
@@ -487,9 +487,9 @@ def test_scaled_compute_resources(
             id="unsupported-scaled-i8-graph",
         ),
         pytest.param(
-            tensor_shader_placeholder_mlir("ocp_int8", "VK_FORMAT_R8_SINT"),
+            tensor_shader_placeholder_mlir("mxi8", "VK_FORMAT_R8_SINT"),
             "value type requires a block-scaled tensor",
-            id="unscaled-ocp-int8-compute",
+            id="unscaled-mxi8-compute",
         ),
         pytest.param(
             tensor_shader_placeholder_mlir("!tosa.mxint8", "VK_FORMAT_R8_SINT"),

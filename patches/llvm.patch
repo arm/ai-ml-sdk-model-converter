@@ -56,10 +56,10 @@ index 2bdd7a5bf3dd83c402b81aad0e84bdacc2b6c53b..a87cb726411892ab7a11cd6a115a5c58
  /// variable: descriptor set, binding, storage class.
  class InterfaceVarABIAttr
 diff --git a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVAttributes.td b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVAttributes.td
-index 5f5c273b12dec8eca4b0c553945f53aad63bdb8b..03fc2ac88fefda4d5c451849114b56beb97c52ca 100644
+index c7b3a3fa862fd07483798a0726a839fdb9357777..23b73138e11d6b82cb0604ea6580b78fb42850ec 100644
 --- a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVAttributes.td
 +++ b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVAttributes.td
-@@ -28,6 +28,42 @@ class SPIRV_Attr<string attrName, string attrMnemonic>
+@@ -31,6 +31,42 @@ class SPIRV_Attr<string attrName, string attrMnemonic,
    let mnemonic = attrMnemonic;
  }
  
@@ -103,7 +103,7 @@ index 5f5c273b12dec8eca4b0c553945f53aad63bdb8b..03fc2ac88fefda4d5c451849114b56be
  // points in the generated SPIR-V module:
  // 1) [optional] Requested workgroup size.
 diff --git a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVBase.td b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVBase.td
-index 7e799fc0191076ded69c6808dd88ddb0348190ea..2a061c4d34751d5fef998d92622276d7ae54b8e5 100644
+index 1f09a296a05da81b448b9cccec28b7078acb778f..65b05494872c67348bb6189a97c4ba8b4ba85ffd 100644
 --- a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVBase.td
 +++ b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVBase.td
 @@ -18,6 +18,7 @@
@@ -114,7 +114,7 @@ index 7e799fc0191076ded69c6808dd88ddb0348190ea..2a061c4d34751d5fef998d92622276d7
  
  //===----------------------------------------------------------------------===//
  // SPIR-V dialect definitions
-@@ -252,6 +253,13 @@ def QueryCapabilityInterface : SPIRVOpInterface<"QueryCapabilityInterface"> {
+@@ -255,6 +256,13 @@ def QueryCapabilityInterface : SPIRVOpInterface<"QueryCapabilityInterface"> {
      "::llvm::SmallVector<::llvm::ArrayRef<::mlir::spirv::Capability>, 1>",
      "getCapabilities">];
  }
@@ -128,15 +128,7 @@ index 7e799fc0191076ded69c6808dd88ddb0348190ea..2a061c4d34751d5fef998d92622276d7
  
  //===----------------------------------------------------------------------===//
  // SPIR-V target GPU vendor and device definitions
-@@ -357,6 +365,7 @@ def SPV_EXT_shader_atomic_float16_add    : I32EnumAttrCase<"SPV_EXT_shader_atomi
- def SPV_EXT_mesh_shader                  : I32EnumAttrCase<"SPV_EXT_mesh_shader", 1012>;
- def SPV_EXT_replicated_composites        : I32EnumAttrCase<"SPV_EXT_replicated_composites", 1013>;
- def SPV_EXT_float8                       : I32EnumAttrCase<"SPV_EXT_float8", 1014>;
-+def SPV_EXT_ocp_microscaling_types      : I32EnumAttrCase<"SPV_EXT_ocp_microscaling_types", 1015>;
- 
- def SPV_AMD_gpu_shader_half_float_fetch          : I32EnumAttrCase<"SPV_AMD_gpu_shader_half_float_fetch", 2000>;
- def SPV_AMD_shader_ballot                        : I32EnumAttrCase<"SPV_AMD_shader_ballot", 2001>;
-@@ -425,6 +434,7 @@ def SPV_NVX_multiview_per_view_attributes : I32EnumAttrCase<"SPV_NVX_multiview_p
+@@ -431,6 +439,7 @@ def SPV_NVX_multiview_per_view_attributes : I32EnumAttrCase<"SPV_NVX_multiview_p
  
  def SPV_ARM_tensors                      : I32EnumAttrCase<"SPV_ARM_tensors", 6000>;
  def SPV_ARM_graph                        : I32EnumAttrCase<"SPV_ARM_graph", 6001>;
@@ -144,17 +136,16 @@ index 7e799fc0191076ded69c6808dd88ddb0348190ea..2a061c4d34751d5fef998d92622276d7
  
  def SPIRV_ExtensionAttr :
      SPIRV_I32EnumAttr<"Extension", "supported SPIR-V extensions", "ext", [
-@@ -449,7 +459,8 @@ def SPIRV_ExtensionAttr :
-       SPV_EXT_shader_atomic_float_add, SPV_EXT_shader_atomic_float_min_max,
+@@ -457,7 +466,7 @@ def SPIRV_ExtensionAttr :
        SPV_EXT_shader_image_int64, SPV_EXT_shader_atomic_float16_add,
        SPV_EXT_mesh_shader, SPV_EXT_replicated_composites, SPV_EXT_float8,
+       SPV_EXT_ocp_microscaling_types,
 -      SPV_ARM_tensors, SPV_ARM_graph,
-+      SPV_EXT_ocp_microscaling_types,
 +      SPV_ARM_tensors, SPV_ARM_graph, SPV_ARM_tensors_block_scaled,
        SPV_AMD_gpu_shader_half_float_fetch, SPV_AMD_shader_ballot,
        SPV_AMD_shader_explicit_vertex_parameter, SPV_AMD_shader_fragment_mask,
        SPV_AMD_shader_image_load_store_lod, SPV_AMD_texture_gather_bias_lod,
-@@ -1348,6 +1359,12 @@ def SPIRV_C_StorageTensorArrayNonUniformIndexingEXT     : I32EnumAttrCase<"Stora
+@@ -1361,6 +1370,12 @@ def SPIRV_C_StorageTensorArrayNonUniformIndexingEXT     : I32EnumAttrCase<"Stora
      Extension<[SPV_ARM_tensors]>
    ];
  }
@@ -167,30 +158,17 @@ index 7e799fc0191076ded69c6808dd88ddb0348190ea..2a061c4d34751d5fef998d92622276d7
  def SPIRV_C_GraphARM                                    : I32EnumAttrCase<"GraphARM", 4191> {
    list<I32EnumAttrCase> implies = [SPIRV_C_TensorsARM];
    list<Availability> availability = [
-@@ -1511,6 +1528,22 @@ def SPIRV_C_Float8CooperativeMatrixEXT                       : I32EnumAttrCase<"
-   ];
+@@ -1538,6 +1553,9 @@ def SPIRV_C_Float4EXT : I32EnumAttrCase<"Float4EXT", 4229> {
+ def SPIRV_C_Float8UnsignedE8M0EXT : I32EnumAttrCase<"Float8UnsignedE8M0EXT", 4230> {
+   list<Availability> availability = [Extension<[SPV_EXT_ocp_microscaling_types]>];
  }
- 
-+def SPIRV_C_Float6EXT : I32EnumAttrCase<"Float6EXT", 4228> {
-+  list<Availability> availability = [Extension<[SPV_EXT_ocp_microscaling_types]>];
-+}
-+def SPIRV_C_Float4EXT : I32EnumAttrCase<"Float4EXT", 4229> {
-+  list<Availability> availability = [Extension<[SPV_EXT_ocp_microscaling_types]>];
-+}
-+def SPIRV_C_Float8UnsignedE8M0EXT : I32EnumAttrCase<"Float8UnsignedE8M0EXT", 4230> {
-+  list<Availability> availability = [Extension<[SPV_EXT_ocp_microscaling_types]>];
-+}
 +def SPIRV_C_MXInt8EXT : I32EnumAttrCase<"MXInt8EXT", 4231> {
 +  list<Availability> availability = [Extension<[SPV_EXT_ocp_microscaling_types]>];
 +}
-+def SPIRV_C_BitcastExtractEXT : I32EnumAttrCase<"BitcastExtractEXT", 4232> {
-+  list<Availability> availability = [Extension<[SPV_EXT_ocp_microscaling_types]>];
-+}
-+
- def SPIRV_CapabilityAttr :
-     SPIRV_I32EnumAttr<"Capability", "valid SPIR-V Capability", "capability", [
-       SPIRV_C_Matrix, SPIRV_C_Addresses, SPIRV_C_Linkage, SPIRV_C_Kernel, SPIRV_C_Float16,
-@@ -1592,7 +1625,8 @@ def SPIRV_CapabilityAttr :
+ def SPIRV_C_BitcastExtractEXT : I32EnumAttrCase<"BitcastExtractEXT", 4232> {
+   list<Availability> availability = [Extension<[SPV_EXT_ocp_microscaling_types]>];
+ }
+@@ -1624,7 +1642,8 @@ def SPIRV_CapabilityAttr :
        SPIRV_C_IntegerFunctions2INTEL, SPIRV_C_TessellationPointSize,
        SPIRV_C_GeometryPointSize, SPIRV_C_ImageCubeArray, SPIRV_C_ImageRect,
        SPIRV_C_GeometryStreams, SPIRV_C_MultiViewport,
@@ -200,161 +178,95 @@ index 7e799fc0191076ded69c6808dd88ddb0348190ea..2a061c4d34751d5fef998d92622276d7
        SPIRV_C_StorageTensorArrayNonUniformIndexingEXT, SPIRV_C_GraphARM,
        SPIRV_C_WorkgroupMemoryExplicitLayout8BitAccessKHR, SPIRV_C_VariablePointers,
        SPIRV_C_RayTraversalPrimitiveCullingKHR, SPIRV_C_SampleMaskOverrideCoverageNV,
-@@ -1610,7 +1644,9 @@ def SPIRV_CapabilityAttr :
-       SPIRV_C_CacheControlsINTEL, SPIRV_C_BFloat16TypeKHR,
-       SPIRV_C_BFloat16DotProductKHR, SPIRV_C_BFloat16CooperativeMatrixKHR,
-       SPIRV_C_TensorFloat32RoundingINTEL, SPIRV_C_MaskedGatherScatterINTEL,
--      SPIRV_C_Float8EXT, SPIRV_C_Float8CooperativeMatrixEXT
-+      SPIRV_C_Float8EXT, SPIRV_C_Float8CooperativeMatrixEXT,
-+      SPIRV_C_Float6EXT, SPIRV_C_Float4EXT, SPIRV_C_Float8UnsignedE8M0EXT,
+@@ -1644,7 +1663,7 @@ def SPIRV_CapabilityAttr :
+       SPIRV_C_AbortKHR, SPIRV_C_TensorFloat32RoundingINTEL, SPIRV_C_MaskedGatherScatterINTEL,
+       SPIRV_C_Float8EXT, SPIRV_C_Float8CooperativeMatrixEXT,
+       SPIRV_C_Float6EXT, SPIRV_C_Float4EXT, SPIRV_C_Float8UnsignedE8M0EXT,
+-      SPIRV_C_BitcastExtractEXT
 +      SPIRV_C_MXInt8EXT, SPIRV_C_BitcastExtractEXT
      ]>;
  
  def SPIRV_AM_Logical                 : I32EnumAttrCase<"Logical", 0>;
-@@ -3327,11 +3363,30 @@ def SPIRV_FPE_Float8E5M2EXT : I32EnumAttrCase<"Float8E5M2EXT", 4215> {
-   ];
+@@ -3373,6 +3392,9 @@ def SPIRV_FPE_Float4E2M1EXT : I32EnumAttrCase<"Float4E2M1EXT", 4225> {
+ def SPIRV_FPE_Float8UnsignedE8M0EXT : I32EnumAttrCase<"Float8UnsignedE8M0EXT", 4226> {
+   list<Availability> availability = [Capability<[SPIRV_C_Float8UnsignedE8M0EXT]>];
  }
- 
-+def SPIRV_FPE_Float6E2M3EXT : I32EnumAttrCase<"Float6E2M3EXT", 4223> {
-+  list<Availability> availability = [Capability<[SPIRV_C_Float6EXT]>];
-+}
-+def SPIRV_FPE_Float6E3M2EXT : I32EnumAttrCase<"Float6E3M2EXT", 4224> {
-+  list<Availability> availability = [Capability<[SPIRV_C_Float6EXT]>];
-+}
-+def SPIRV_FPE_Float4E2M1EXT : I32EnumAttrCase<"Float4E2M1EXT", 4225> {
-+  list<Availability> availability = [Capability<[SPIRV_C_Float4EXT]>];
-+}
-+def SPIRV_FPE_Float8UnsignedE8M0EXT : I32EnumAttrCase<"Float8UnsignedE8M0EXT", 4226> {
-+  list<Availability> availability = [Capability<[SPIRV_C_Float8UnsignedE8M0EXT]>];
-+}
 +def SPIRV_FPE_MXInt8EXT : I32EnumAttrCase<"MXInt8EXT", 4227> {
 +  list<Availability> availability = [Capability<[SPIRV_C_MXInt8EXT]>];
 +}
+-
 +
  def SPIRV_FPEncodingAttr :
      SPIRV_I32EnumAttr<"FPEncoding", "valid SPIR-V FPEncoding", "f_p_encoding", [
-       SPIRV_FPE_BFloat16KHR,
-       SPIRV_FPE_Float8E4M3EXT,
-       SPIRV_FPE_Float8E5M2EXT,
-+      SPIRV_FPE_Float6E2M3EXT, SPIRV_FPE_Float6E3M2EXT,
-+      SPIRV_FPE_Float4E2M1EXT, SPIRV_FPE_Float8UnsignedE8M0EXT,
+@@ -3383,6 +3405,7 @@ def SPIRV_FPEncodingAttr :
+       SPIRV_FPE_Float6E3M2EXT,
+       SPIRV_FPE_Float4E2M1EXT,
+       SPIRV_FPE_Float8UnsignedE8M0EXT,
 +      SPIRV_FPE_MXInt8EXT,
      ]>;
  
  def SPIRV_FC_None         : I32BitEnumAttrCaseNone<"None">;
-@@ -4348,20 +4403,34 @@ def SPIRV_Float32 : TypeAlias<F32, "Float32">;
- def SPIRV_BFloat16KHR : TypeAlias<BF16, "BFloat16">;
- def SPIRV_Float8E4M3EXT : TypeAlias<F8E4M3FN, "Float8E4M3">;
- def SPIRV_Float8E5M2EXT : TypeAlias<F8E5M2, "Float8E5M2">;
-+def SPIRV_Float4E2M1EXT : TypeAlias<F4E2M1FN, "Float4E2M1">;
-+def SPIRV_Float6E2M3EXT : TypeAlias<F6E2M3FN, "Float6E2M3">;
-+def SPIRV_Float6E3M2EXT : TypeAlias<F6E3M2FN, "Float6E3M2">;
-+def SPIRV_Float8UnsignedE8M0EXT : TypeAlias<F8E8M0FNU, "Float8UnsignedE8M0">;
-+def SPIRV_MXInt8EXT : TypeAlias<OCPInt8, "MXInt8">;
+@@ -4404,11 +4427,15 @@ def SPIRV_Float4E2M1EXT : TypeAlias<F4E2M1FN, "Float4E2M1">;
+ def SPIRV_Float6E2M3EXT : TypeAlias<F6E2M3FN, "Float6E2M3">;
+ def SPIRV_Float6E3M2EXT : TypeAlias<F6E3M2FN, "Float6E3M2">;
+ def SPIRV_Float8UnsignedE8M0EXT : TypeAlias<F8E8M0FNU, "Float8UnsignedE8M0">;
++def SPIRV_MXInt8EXT : TypeAlias<MXI8, "MXInt8">;
  def SPIRV_Float : FloatOfWidths<[16, 32, 64]>;
  def SPIRV_Float16or32 : FloatOfWidths<[16, 32]>;
--def SPIRV_AnyFloat : AnyTypeOf<[SPIRV_Float, SPIRV_BFloat16KHR, SPIRV_Float8E4M3EXT, SPIRV_Float8E5M2EXT]>;
-+def SPIRV_AnyFloat : AnyTypeOf<[SPIRV_Float, SPIRV_BFloat16KHR, SPIRV_Float8E4M3EXT, SPIRV_Float8E5M2EXT,
-+                                 SPIRV_Float4E2M1EXT, SPIRV_Float6E2M3EXT,
-+                                 SPIRV_Float6E3M2EXT, SPIRV_Float8UnsignedE8M0EXT]>;
+ def SPIRV_AnyFloat : AnyTypeOf<[SPIRV_Float, SPIRV_BFloat16KHR, SPIRV_Float8E4M3EXT, SPIRV_Float8E5M2EXT,
+                                  SPIRV_Float4E2M1EXT, SPIRV_Float6E2M3EXT,
+                                  SPIRV_Float6E3M2EXT, SPIRV_Float8UnsignedE8M0EXT]>;
 +// SPIR-V represents MXINT8 through OpTypeFloat with an FP Encoding, although
 +// the OCP format is fixed point rather than floating point.
 +def SPIRV_FloatEncoding : AnyTypeOf<[SPIRV_AnyFloat, SPIRV_MXInt8EXT]>;
  def SPIRV_Vector : VectorOfRankAndLengthAndType<[1], [2, 3, 4, 8, 16],
                                         [SPIRV_Bool, SPIRV_Integer, SPIRV_Float]>;
  def SPIRV_FloatVector : VectorOfRankAndLengthAndType<[1], [2, 3, 4, 8, 16],
-                                        [SPIRV_Float]>;
- def SPIRV_ExtendedFloatVector : VectorOfRankAndLengthAndType<[1], [2, 3, 4, 8, 16],
--                                       [SPIRV_BFloat16KHR, SPIRV_Float8E4M3EXT,
--                                        SPIRV_Float8E5M2EXT]>;
-+                                        [SPIRV_BFloat16KHR, SPIRV_Float8E4M3EXT,
-+                                        SPIRV_Float8E5M2EXT, SPIRV_Float4E2M1EXT,
-+                                        SPIRV_Float6E2M3EXT, SPIRV_Float6E3M2EXT,
-+                                        SPIRV_Float8UnsignedE8M0EXT]>;
- def SPIRV_ExtendedVector : VectorOfRankAndLengthAndType<[1], [2, 3, 4, 8, 16],
-                                        [SPIRV_Bool, SPIRV_Integer, SPIRV_Float,
+@@ -4423,7 +4450,7 @@ def SPIRV_ExtendedVector : VectorOfRankAndLengthAndType<[1], [2, 3, 4, 8, 16],
                                          SPIRV_BFloat16KHR, SPIRV_Float8E4M3EXT,
--                                        SPIRV_Float8E5M2EXT]>;
-+                                        SPIRV_Float8E5M2EXT, SPIRV_Float4E2M1EXT,
-+                                        SPIRV_Float6E2M3EXT, SPIRV_Float6E3M2EXT,
+                                         SPIRV_Float8E5M2EXT, SPIRV_Float4E2M1EXT,
+                                         SPIRV_Float6E2M3EXT, SPIRV_Float6E3M2EXT,
+-                                        SPIRV_Float8UnsignedE8M0EXT]>;
 +                                        SPIRV_Float8UnsignedE8M0EXT, SPIRV_MXInt8EXT]>;
  def SPIRV_AnyFloatVector : AnyTypeOf<[SPIRV_FloatVector, SPIRV_ExtendedFloatVector]>;
  // Component type check is done in the type parser for the following SPIR-V
  // dialect-specific types so we use "Any" here.
-@@ -4392,20 +4461,20 @@ def SPIRV_AnyTensorArm : DialectType<SPIRV_Dialect, SPIRV_IsTensorArmType,
-                                  "any SPIR-V tensorArm type">;
+@@ -4456,7 +4483,7 @@ def SPIRV_AnyUntypedPtr : DialectType<SPIRV_Dialect, SPIRV_IsUntypedPtrType,
+                                     "any SPIR-V untyped pointer type">;
  
  def SPIRV_Numerical : AnyTypeOf<[SPIRV_Integer, SPIRV_Float]>;
--def SPIRV_ExtendedNumerical : AnyTypeOf<[SPIRV_Integer, SPIRV_Float, SPIRV_BFloat16KHR, SPIRV_Float8E4M3EXT, SPIRV_Float8E5M2EXT]>;
+-def SPIRV_ExtendedNumerical : AnyTypeOf<[SPIRV_Integer, SPIRV_AnyFloat]>;
 +def SPIRV_ExtendedNumerical : AnyTypeOf<[SPIRV_Integer, SPIRV_FloatEncoding]>;
  def SPIRV_Scalar : AnyTypeOf<[SPIRV_Numerical, SPIRV_Bool]>;
  def SPIRV_ExtendedScalar : AnyTypeOf<[SPIRV_ExtendedNumerical, SPIRV_Bool]>;
  def SPIRV_Aggregate : AnyTypeOf<[SPIRV_AnyArray, SPIRV_AnyRTArray, SPIRV_AnyStruct]>;
- def SPIRV_Composite :
--    AnyTypeOf<[SPIRV_Vector, SPIRV_ExtendedFloatVector, SPIRV_AnyArray,
-+    AnyTypeOf<[SPIRV_ExtendedVector, SPIRV_AnyArray,
+@@ -4465,7 +4492,7 @@ def SPIRV_Composite :
                 SPIRV_AnyRTArray, SPIRV_AnyStruct, SPIRV_AnyCooperativeMatrix,
                 SPIRV_AnyMatrix, SPIRV_AnyTensorArm]>;
  def SPIRV_Type : AnyTypeOf<[
--    SPIRV_Void, SPIRV_Bool, SPIRV_Integer, SPIRV_AnyFloat, SPIRV_Vector,
+-    SPIRV_Void, SPIRV_Bool, SPIRV_Integer, SPIRV_AnyFloat,
 +    SPIRV_Void, SPIRV_Bool, SPIRV_Integer, SPIRV_AnyFloat, SPIRV_MXInt8EXT,
-+    SPIRV_ExtendedVector,
+     SPIRV_ExtendedVector,
      SPIRV_AnyPtr, SPIRV_AnyArray, SPIRV_AnyRTArray, SPIRV_AnyStruct,
      SPIRV_AnyCooperativeMatrix, SPIRV_AnyMatrix, SPIRV_AnySampledImage,
--    SPIRV_AnySampler, SPIRV_AnyImage, SPIRV_AnyTensorArm,
--    SPIRV_AnyFloatVector
-+    SPIRV_AnySampler, SPIRV_AnyImage, SPIRV_AnyTensorArm
-   ]>;
- 
- def SPIRV_SignedInt : SignedIntOfWidths<[8, 16, 32, 64]>;
-@@ -4448,9 +4517,8 @@ def SPIRV_IntVec4 : SPIRV_Vec4<SPIRV_Integer>;
- def SPIRV_IOrUIVec4 : SPIRV_Vec4<SPIRV_SignlessOrUnsignedInt>;
- def SPIRV_Int32Vec4 : SPIRV_Vec4<AnyI32>;
- 
--def SPIRV_SelectType : AnyTypeOf<[SPIRV_Scalar, SPIRV_Vector, SPIRV_AnyPtr,
--                                  SPIRV_AnyMatrix, SPIRV_AnyArray, SPIRV_AnyStruct,
--                                  SPIRV_AnyFloat, SPIRV_AnyFloatVector]>;
-+def SPIRV_SelectType : AnyTypeOf<[SPIRV_ExtendedScalar, SPIRV_ExtendedVector, SPIRV_AnyPtr,
-+                                  SPIRV_AnyMatrix, SPIRV_AnyArray, SPIRV_AnyStruct]>;
- 
- //===----------------------------------------------------------------------===//
- // SPIR-V OpTrait definitions
-@@ -4573,6 +4641,7 @@ def SPIRV_OC_OpPtrCastToGeneric               : I32EnumAttrCase<"OpPtrCastToGene
- def SPIRV_OC_OpGenericCastToPtr               : I32EnumAttrCase<"OpGenericCastToPtr", 122>;
- def SPIRV_OC_OpGenericCastToPtrExplicit       : I32EnumAttrCase<"OpGenericCastToPtrExplicit", 123>;
- def SPIRV_OC_OpBitcast                        : I32EnumAttrCase<"OpBitcast", 124>;
-+def SPIRV_OC_OpBitcastExtractEXT              : I32EnumAttrCase<"OpBitcastExtractEXT", 4195>;
- def SPIRV_OC_OpSNegate                        : I32EnumAttrCase<"OpSNegate", 126>;
- def SPIRV_OC_OpFNegate                        : I32EnumAttrCase<"OpFNegate", 127>;
- def SPIRV_OC_OpIAdd                           : I32EnumAttrCase<"OpIAdd", 128>;
-@@ -4727,6 +4796,7 @@ def SPIRV_OC_OpGroupNonUniformLogicalOr       : I32EnumAttrCase<"OpGroupNonUnifo
- def SPIRV_OC_OpGroupNonUniformLogicalXor      : I32EnumAttrCase<"OpGroupNonUniformLogicalXor", 364>;
- def SPIRV_OC_OpGroupNonUniformQuadSwap        : I32EnumAttrCase<"OpGroupNonUniformQuadSwap", 366>;
+@@ -4799,6 +4826,7 @@ def SPIRV_OC_OpGroupNonUniformQuadSwap        : I32EnumAttrCase<"OpGroupNonUnifo
+ def SPIRV_OC_OpPtrEqual                       : I32EnumAttrCase<"OpPtrEqual", 401>;
+ def SPIRV_OC_OpPtrNotEqual                    : I32EnumAttrCase<"OpPtrNotEqual", 402>;
  def SPIRV_OC_OpTypeTensorARM                  : I32EnumAttrCase<"OpTypeTensorARM", 4163>;
 +def SPIRV_OC_OpTypeTensorScaledBlockARM       : I32EnumAttrCase<"OpTypeTensorScaledBlockARM", 4167>;
  def SPIRV_OC_OpGraphConstantARM               : I32EnumAttrCase<"OpGraphConstantARM", 4181>;
  def SPIRV_OC_OpGraphEntryPointARM             : I32EnumAttrCase<"OpGraphEntryPointARM", 4182>;
  def SPIRV_OC_OpGraphARM                       : I32EnumAttrCase<"OpGraphARM", 4183>;
-@@ -4807,7 +4877,8 @@ def SPIRV_OpcodeAttr :
-       SPIRV_OC_OpFConvert, SPIRV_OC_OpConvertPtrToU, SPIRV_OC_OpSatConvertSToU,
-       SPIRV_OC_OpSatConvertUToS, SPIRV_OC_OpConvertUToPtr,
-       SPIRV_OC_OpPtrCastToGeneric, SPIRV_OC_OpGenericCastToPtr,
--      SPIRV_OC_OpGenericCastToPtrExplicit, SPIRV_OC_OpBitcast, SPIRV_OC_OpSNegate,
-+      SPIRV_OC_OpGenericCastToPtrExplicit, SPIRV_OC_OpBitcast,
-+      SPIRV_OC_OpBitcastExtractEXT, SPIRV_OC_OpSNegate,
-       SPIRV_OC_OpFNegate, SPIRV_OC_OpIAdd, SPIRV_OC_OpFAdd, SPIRV_OC_OpISub,
-       SPIRV_OC_OpFSub, SPIRV_OC_OpIMul, SPIRV_OC_OpFMul, SPIRV_OC_OpUDiv,
-       SPIRV_OC_OpSDiv, SPIRV_OC_OpFDiv, SPIRV_OC_OpUMod, SPIRV_OC_OpSRem,
-@@ -4870,7 +4941,7 @@ def SPIRV_OpcodeAttr :
-       SPIRV_OC_OpGroupNonUniformBitwiseOr, SPIRV_OC_OpGroupNonUniformBitwiseXor,
+@@ -4950,7 +4978,7 @@ def SPIRV_OpcodeAttr :
        SPIRV_OC_OpGroupNonUniformLogicalAnd, SPIRV_OC_OpGroupNonUniformLogicalOr,
        SPIRV_OC_OpGroupNonUniformLogicalXor, SPIRV_OC_OpGroupNonUniformQuadSwap,
+       SPIRV_OC_OpPtrEqual, SPIRV_OC_OpPtrNotEqual,
 -      SPIRV_OC_OpTypeTensorARM,
 +      SPIRV_OC_OpTypeTensorARM, SPIRV_OC_OpTypeTensorScaledBlockARM,
        SPIRV_OC_OpGraphEntryPointARM, SPIRV_OC_OpGraphARM,
        SPIRV_OC_OpGraphInputARM, SPIRV_OC_OpGraphSetOutputARM, SPIRV_OC_OpGraphEndARM,
        SPIRV_OC_OpTypeGraphARM, SPIRV_OC_OpGraphConstantARM,
-@@ -4934,6 +5005,11 @@ class SPIRV_Op<string mnemonic, list<Trait> traits = []> :
+@@ -5017,6 +5045,11 @@ class SPIRV_Op<string mnemonic, list<Trait> traits = []> :
    // When not set, manual implementation of these methods is required.
    bit autogenAvailability = 1;
  
@@ -366,7 +278,7 @@ index 7e799fc0191076ded69c6808dd88ddb0348190ea..2a061c4d34751d5fef998d92622276d7
    // For each SPIR-V op, the following static functions need to be defined
    // in SPIRVOps.cpp:
    //
-@@ -5026,6 +5102,17 @@ class SPIRV_ExtInstOp<string mnemonic, string setPrefix, string setName,
+@@ -5109,6 +5142,17 @@ class SPIRV_ExtInstOp<string mnemonic, string setPrefix, string setName,
  
    // Name used to import the extended instruction set.
    string extendedInstSetName = setName;
@@ -384,7 +296,7 @@ index 7e799fc0191076ded69c6808dd88ddb0348190ea..2a061c4d34751d5fef998d92622276d7
  }
  
  // Base classes for SPIR-V vendor ops. These have opcode in the form of
-@@ -5093,6 +5180,7 @@ def SPIRV_TosaExtAccTypeAttr : SPIRV_I32EnumAttr<
+@@ -5176,6 +5220,7 @@ def SPIRV_TosaExtAccTypeAttr : SPIRV_I32EnumAttr<
        I32EnumAttrCase<"FP16", 2>,
        I32EnumAttrCase<"FP32", 3>,
        I32EnumAttrCase<"INT48", 4>,
@@ -393,50 +305,19 @@ index 7e799fc0191076ded69c6808dd88ddb0348190ea..2a061c4d34751d5fef998d92622276d7
  
  // NOTE: This is an attribute in the SPIR-V *dialect* but a constant (<id>) in
 diff --git a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVCastOps.td b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVCastOps.td
-index 229d00a6de7ab4237ff485e24c8022cf9b5aac5e..0dcc4bc6adff8ef3c269f817588651719b278f6f 100644
+index 0613b9581bf92b3559e0e613da5ebe023a7564cd..0dcc4bc6adff8ef3c269f817588651719b278f6f 100644
 --- a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVCastOps.td
 +++ b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVCastOps.td
-@@ -116,7 +116,38 @@ def SPIRV_BitcastOp : SPIRV_Op<"Bitcast", [Pure]> {
+@@ -147,7 +147,7 @@ def SPIRV_BitcastExtractEXTOp : SPIRV_Op<"BitcastExtractEXT", [Pure]> {
  
  // -----
  
 -def SPIRV_ConvertFToSOp : SPIRV_CastOp<"ConvertFToS", SPIRV_Integer, SPIRV_AnyFloat, []> {
-+def SPIRV_BitcastExtractEXTOp : SPIRV_Op<"BitcastExtractEXT", [Pure]> {
-+  let summary = "Extract a bit field and reinterpret it as a numerical value";
-+  let description = [{
-+    Extract the bits starting at offset from each component of base and
-+    reinterpret them as the result type. The result has the same number of
-+    components as base and narrower components.
-+  }];
-+
-+  let availability = [
-+    MinVersion<SPIRV_V_1_0>,
-+    MaxVersion<SPIRV_V_1_6>,
-+    Extension<[SPV_EXT_ocp_microscaling_types]>,
-+    Extension<[SPV_EXT_float8]>,
-+    Capability<[SPIRV_C_BitcastExtractEXT]>
-+  ];
-+
-+  let arguments = (ins
-+    SPIRV_ScalarOrVectorOf<SPIRV_ExtendedNumerical>:$base,
-+    SPIRV_Integer:$offset
-+  );
-+  let results = (outs
-+    SPIRV_ScalarOrVectorOf<SPIRV_ExtendedNumerical>:$result
-+  );
-+  let assemblyFormat = [{
-+    $base `,` $offset attr-dict `:` type($base) `,` type($offset) `to` type($result)
-+  }];
-+  let hasVerifier = 1;
-+}
-+
-+// -----
-+
 +def SPIRV_ConvertFToSOp : SPIRV_CastOp<"ConvertFToS", SPIRV_Integer, SPIRV_FloatEncoding, []> {
    let summary = [{
      Convert value numerically from floating point to signed integer, with
      round toward 0.0.
-@@ -141,7 +172,7 @@ def SPIRV_ConvertFToSOp : SPIRV_CastOp<"ConvertFToS", SPIRV_Integer, SPIRV_AnyFl
+@@ -172,7 +172,7 @@ def SPIRV_ConvertFToSOp : SPIRV_CastOp<"ConvertFToS", SPIRV_Integer, SPIRV_AnyFl
  
  // -----
  
@@ -445,7 +326,7 @@ index 229d00a6de7ab4237ff485e24c8022cf9b5aac5e..0dcc4bc6adff8ef3c269f81758865171
    let summary = [{
      Convert value numerically from floating point to unsigned integer, with
      round toward 0.0.
-@@ -168,7 +199,7 @@ def SPIRV_ConvertFToUOp : SPIRV_CastOp<"ConvertFToU", SPIRV_Integer, SPIRV_AnyFl
+@@ -199,7 +199,7 @@ def SPIRV_ConvertFToUOp : SPIRV_CastOp<"ConvertFToU", SPIRV_Integer, SPIRV_AnyFl
  // -----
  
  def SPIRV_ConvertSToFOp : SPIRV_CastOp<"ConvertSToF",
@@ -454,7 +335,7 @@ index 229d00a6de7ab4237ff485e24c8022cf9b5aac5e..0dcc4bc6adff8ef3c269f81758865171
                                     SPIRV_Integer,
                                     [SignedOp]> {
    let summary = [{
-@@ -195,7 +226,7 @@ def SPIRV_ConvertSToFOp : SPIRV_CastOp<"ConvertSToF",
+@@ -226,7 +226,7 @@ def SPIRV_ConvertSToFOp : SPIRV_CastOp<"ConvertSToF",
  // -----
  
  def SPIRV_ConvertUToFOp : SPIRV_CastOp<"ConvertUToF",
@@ -463,7 +344,7 @@ index 229d00a6de7ab4237ff485e24c8022cf9b5aac5e..0dcc4bc6adff8ef3c269f81758865171
                                     SPIRV_Integer,
                                     [UnsignedOp]> {
    let summary = [{
-@@ -222,8 +253,8 @@ def SPIRV_ConvertUToFOp : SPIRV_CastOp<"ConvertUToF",
+@@ -253,8 +253,8 @@ def SPIRV_ConvertUToFOp : SPIRV_CastOp<"ConvertUToF",
  // -----
  
  def SPIRV_FConvertOp : SPIRV_CastOp<"FConvert",
@@ -660,22 +541,22 @@ index 0000000000000000000000000000000000000000..87e0f4c81a6b09e978e0443b5b6b219f
 +
 +#endif // MLIR_DIALECT_SPIRV_IR_SPIRVEXTINSTSET
 diff --git a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVOps.h b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVOps.h
-index 2c914d566a747f4ac48afd1d041c6cec749d8c4b..55ecb163bce3491e5dec2a09a6dde6d6af1622ad 100644
+index c9c0ec1018461f5cda561448b9dfb028a45c12d0..74e5e79adb10f243206b61353cb7658aa058e343 100644
 --- a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVOps.h
 +++ b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVOps.h
-@@ -15,6 +15,7 @@
+@@ -14,6 +14,7 @@
+ #define MLIR_DIALECT_SPIRV_IR_SPIRVOPS_H_
  
- #include "mlir/Bytecode/BytecodeOpInterface.h"
  #include "mlir/Dialect/SPIRV/IR/SPIRVAttributes.h"
 +#include "mlir/Dialect/SPIRV/IR/SPIRVExtInstSet.h"
  #include "mlir/Dialect/SPIRV/IR/SPIRVOpTraits.h"
  #include "mlir/Dialect/SPIRV/IR/SPIRVTosaOps.h"
  #include "mlir/Dialect/SPIRV/IR/SPIRVTypes.h"
 diff --git a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVStructureOps.td b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVStructureOps.td
-index c8cd881f138c58cbfd907a5d69b978b78cd2427a..5021822257f2782b8853b1783fcc3b0664a6b565 100644
+index 080604fbff5af735f21fa55e747b64d917f8f0f8..4ab5f61d57498bb4e1a9a3f265cdac1b724fa4c3 100644
 --- a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVStructureOps.td
 +++ b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVStructureOps.td
-@@ -719,25 +719,29 @@ def SPIRV_SpecConstantOp
+@@ -736,25 +736,29 @@ def SPIRV_SpecConstantOp
  
      ```
      spv-spec-constant-op ::= `spirv.SpecConstant` symbol-ref-id
@@ -696,7 +577,7 @@ index c8cd881f138c58cbfd907a5d69b978b78cd2427a..5021822257f2782b8853b1783fcc3b06
      ```mlir
      spirv.SpecConstant @spec_const1 = true
      spirv.SpecConstant @spec_const2 spec_id(5) = 42 : i32
-+    spirv.SpecConstant @mx = 64 : i8 : ocp_int8
++    spirv.SpecConstant @mx = 64 : i8 : mxi8
      ```
    }];
  
@@ -709,7 +590,7 @@ index c8cd881f138c58cbfd907a5d69b978b78cd2427a..5021822257f2782b8853b1783fcc3b06
    );
  
    let results = (outs);
-@@ -745,6 +749,16 @@ def SPIRV_SpecConstantOp
+@@ -762,6 +766,16 @@ def SPIRV_SpecConstantOp
    let hasOpcode = 0;
  
    let autogenSerialization = 0;
@@ -727,7 +608,7 @@ index c8cd881f138c58cbfd907a5d69b978b78cd2427a..5021822257f2782b8853b1783fcc3b06
  
  // -----
 diff --git a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVTosaOps.td b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVTosaOps.td
-index bc3e55f9dfb428307d96749cefc382688fc5213c..9ff38773736e4dc270d3a30c6f985718cc91d713 100644
+index bc3e55f9dfb428307d96749cefc382688fc5213c..a1763a26fb89d7425322c9e13d8b3a7319944573 100644
 --- a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVTosaOps.td
 +++ b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVTosaOps.td
 @@ -25,13 +25,15 @@ include "mlir/Interfaces/SideEffectInterfaces.td"
@@ -1234,7 +1115,7 @@ index bc3e55f9dfb428307d96749cefc382688fc5213c..9ff38773736e4dc270d3a30c6f985718
 +    bool to/from f32, and conversions between FP8/FP16/BF16/FP32 and the six
 +    MX formats with f8E8M0FNU scale and block shape [32]: MXFP8 (f8E4M3FN and
 +    f8E5M2), MXFP6 (f6E2M3FN and f6E3M2FN), MXFP4 (f4E2M1FN), and MXINT8
-+    (ocp_int8).
++    (mxi8).
 +
 +    The optional `input_unsigned` attribute interprets integer inputs other
 +    than bool as unsigned when true. Its presence requires TOSA.1x.1,
@@ -1287,7 +1168,7 @@ index bc3e55f9dfb428307d96749cefc382688fc5213c..9ff38773736e4dc270d3a30c6f985718
  
    let description = [{
 diff --git a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVTosaTypes.td b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVTosaTypes.td
-index 777db957b4d197b1252184892e336ea7b22a55c1..96eff41d3658eb782b9391c2d4c69a6fe6f66a5e 100644
+index 777db957b4d197b1252184892e336ea7b22a55c1..6a80950521968424a7c92a115103919705cbb3fb 100644
 --- a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVTosaTypes.td
 +++ b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVTosaTypes.td
 @@ -37,6 +37,24 @@ def SPIRV_BoolOrI8OrI16OrI32OrF16OrF32OrBF16OrFP8 : AnyTypeOf<[SPIRV_Bool, SPIRV
@@ -1298,7 +1179,7 @@ index 777db957b4d197b1252184892e336ea7b22a55c1..96eff41d3658eb782b9391c2d4c69a6f
 +  CPred<"::llvm::isa<::mlir::spirv::TensorScaledBlockArmType>($_self)">,
 +  SubstLeaves<"$_self",
 +    "::llvm::cast<::mlir::spirv::TensorScaledBlockArmType>($_self).getValueType()",
-+    AnyTypeOf<[F8E4M3FN, F8E5M2, F6E2M3FN, F6E3M2FN, F4E2M1FN, OCPInt8]>.predicate>,
++    AnyTypeOf<[F8E4M3FN, F8E5M2, F6E2M3FN, F6E3M2FN, F4E2M1FN, MXI8]>.predicate>,
 +  SubstLeaves<"$_self",
 +    "::llvm::cast<::mlir::spirv::TensorScaledBlockArmType>($_self).getScaleType()",
 +    F8E8M0FNU.predicate>,
@@ -1327,7 +1208,7 @@ index 777db957b4d197b1252184892e336ea7b22a55c1..96eff41d3658eb782b9391c2d4c69a6f
  def SPIRV_I16OrI32_TensorArm1D : TensorArmRankOf<[SPIRV_I16OrI32], [1]>;
  def SPIRV_I32_TensorArm2D : TensorArmRankOf<[SPIRV_Int32], [2]>;
 diff --git a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVTypes.h b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVTypes.h
-index 70060cfda5fde3b11b8fd37607891334d94f9eb3..50d236ddfd1062d523a08f0d94e00ec75acac3e7 100644
+index d4ada31e509e6644622a676712547611b6c845b2..8e3efd4536bb1199b80d62ab46d8bc4bfe1f770e 100644
 --- a/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVTypes.h
 +++ b/mlir/include/mlir/Dialect/SPIRV/IR/SPIRVTypes.h
 @@ -31,6 +31,7 @@ namespace detail {
@@ -1338,7 +1219,7 @@ index 70060cfda5fde3b11b8fd37607891334d94f9eb3..50d236ddfd1062d523a08f0d94e00ec7
  struct ImageTypeStorage;
  struct MatrixTypeStorage;
  struct PointerTypeStorage;
-@@ -538,6 +539,31 @@ public:
+@@ -588,6 +589,31 @@ public:
    operator ShapedType() const { return cast<ShapedType>(*this); }
  };
  
@@ -1405,149 +1286,6 @@ index 0651911e537ec0699ded335e4471d0f046d2b089..b30b0b6548f49fcece5936e9dd81edd3
  }
  
  def SPIRVWebGPUPreparePass : Pass<"spirv-webgpu-prepare", "spirv::ModuleOp"> {
-diff --git a/mlir/include/mlir/IR/BuiltinDialectBytecode.td b/mlir/include/mlir/IR/BuiltinDialectBytecode.td
-index d098793989dc4a6d43587ae1041b9a2ba33c61a3..67677344dd960824de045f9fda00345e78c61d2b 100644
---- a/mlir/include/mlir/IR/BuiltinDialectBytecode.td
-+++ b/mlir/include/mlir/IR/BuiltinDialectBytecode.td
-@@ -318,6 +318,8 @@ def Float6E3M2FNType : EnableFloatPrintingJune2026<(type)>;
- 
- def Float8E8M0FNUType : EnableFloatPrintingJune2026<(type)>;
- 
-+def OCPInt8Type : EnableFloatPrintingJune2026<(type)>;
-+
- def ComplexType : DialectType<(type
-   Type:$elementType
- )>;
-@@ -469,7 +471,8 @@ def BuiltinDialectTypes : DialectTypes<"Builtin"> {
-     Float6E3M2FNType,
-     Float8E8M0FNUType,
-     TokenType,
--    GraphType
-+    GraphType,
-+    OCPInt8Type
-   ];
- }
- 
-diff --git a/mlir/include/mlir/IR/BuiltinTypes.h b/mlir/include/mlir/IR/BuiltinTypes.h
-index d30cba29c98142c90f7e14d4d676dd1109e2e094..e20b7a590ac373ad56650338f4e1da95bb6c5c1d 100644
---- a/mlir/include/mlir/IR/BuiltinTypes.h
-+++ b/mlir/include/mlir/IR/BuiltinTypes.h
-@@ -15,6 +15,8 @@
- 
- namespace llvm {
- class BitVector;
-+// Used by the generated OCPInt8Type declaration in BuiltinTypes.h.inc.
-+class FixedPointSemantics;
- struct fltSemantics;
- } // namespace llvm
- 
-diff --git a/mlir/include/mlir/IR/BuiltinTypes.td b/mlir/include/mlir/IR/BuiltinTypes.td
-index ffb0e542153ee57dd95de6f13157a90a224ddfbf..23cb366581b488ed4973c86d0493befea9238925 100644
---- a/mlir/include/mlir/IR/BuiltinTypes.td
-+++ b/mlir/include/mlir/IR/BuiltinTypes.td
-@@ -453,6 +453,31 @@ def Builtin_Float8E5M3FNU : Builtin_FloatType<"Float8E5M3FNU", "f8E5M3FNU"> {
-   }];
- }
- 
-+//===----------------------------------------------------------------------===//
-+// OCPInt8Type
-+//===----------------------------------------------------------------------===//
-+
-+def Builtin_OCPInt8 : Builtin_Type<"OCPInt8", "ocp_int8",
-+    [VectorElementTypeInterface,
-+     DeclareTypeInterfaceMethods<DenseElementTypeInterface, [
-+         "getDenseElementBitSize", "convertToAttribute",
-+         "convertFromAttribute"]>]> {
-+  let summary = "OCP INT8 element type";
-+  let description = [{
-+    The INT8 element type of the OCP MXINT8 block format. It is an 8-bit signed
-+    two's-complement type with six fractional bits. Its values are multiples of
-+    1/64 in the range [-2, 127/64]. The shared E8M0 scale is not part of this
-+    type.
-+
-+    Open Compute Project (OCP) microscaling formats (MX) specification,
-+    Section 5.3.4 (INT8):
-+    https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf
-+  }];
-+  let extraClassDeclaration = [{
-+    static llvm::FixedPointSemantics getFixedPointSemantics();
-+  }];
-+}
-+
- //===----------------------------------------------------------------------===//
- // BFloat16Type
- //===----------------------------------------------------------------------===//
-diff --git a/mlir/include/mlir/IR/CommonTypeConstraints.td b/mlir/include/mlir/IR/CommonTypeConstraints.td
-index 8dbd7ac4b97604af1435c1b32326b9b600adf52f..f65b010e90c8cd0f744b569d6ba254466de8fee2 100644
---- a/mlir/include/mlir/IR/CommonTypeConstraints.td
-+++ b/mlir/include/mlir/IR/CommonTypeConstraints.td
-@@ -379,6 +379,8 @@ def F8E8M0FNU : Type<CPred<"::llvm::isa<::mlir::Float8E8M0FNUType>($_self)">, "f
-                 BuildableType<"$_builder.getType<Float8E8M0FNUType>()">;
- def F8E5M3FNU : Type<CPred<"::llvm::isa<::mlir::Float8E5M3FNUType>($_self)">, "f8E5M3FNU type">,
-                 BuildableType<"$_builder.getType<Float8E5M3FNUType>()">;
-+def OCPInt8 : Type<CPred<"::llvm::isa<::mlir::OCPInt8Type>($_self)">, "ocp_int8 type">,
-+              BuildableType<"$_builder.getType<OCPInt8Type>()">;
- 
- def AnyComplex : Type<CPred<"::llvm::isa<::mlir::ComplexType>($_self)">,
-                       "complex-type", "::mlir::ComplexType">;
-diff --git a/mlir/lib/AsmParser/AttributeParser.cpp b/mlir/lib/AsmParser/AttributeParser.cpp
-index 264a807211012b30477a653e40cf73cc1c159c88..74925794fe16d0531f2b265828f66493c7455fe9 100644
---- a/mlir/lib/AsmParser/AttributeParser.cpp
-+++ b/mlir/lib/AsmParser/AttributeParser.cpp
-@@ -604,6 +604,18 @@ DenseElementsAttr TensorLiteralParser::getAttr(SMLoc loc, ShapedType type) {
-     }
-     return DenseElementsAttr::get(type, intValues);
-   }
-+  // OCP INT8 stores encoded values as signless i8 attributes.
-+  if (isa<OCPInt8Type>(eltType)) {
-+    std::vector<APInt> intValues;
-+    Type storageType = IntegerType::get(p.getContext(), 8);
-+    if (failed(getIntAttrElements(loc, storageType, intValues)))
-+      return nullptr;
-+    SmallVector<Attribute> attrs;
-+    attrs.reserve(intValues.size());
-+    for (const APInt &value : intValues)
-+      attrs.push_back(IntegerAttr::get(storageType, value));
-+    return DenseElementsAttr::get(type, attrs);
-+  }
-   // Handle floating point types.
-   if (FloatType floatTy = dyn_cast<FloatType>(eltType)) {
-     std::vector<APFloat> floatValues;
-diff --git a/mlir/lib/AsmParser/TokenKinds.def b/mlir/lib/AsmParser/TokenKinds.def
-index e9a883bdee92dbe80889d34b99cf5d0ff9a587a6..6a9191e3cd163f780071bf9add70ef9d4bc6ab45 100644
---- a/mlir/lib/AsmParser/TokenKinds.def
-+++ b/mlir/lib/AsmParser/TokenKinds.def
-@@ -118,6 +118,7 @@ TOK_KEYWORD(max)
- TOK_KEYWORD(memref)
- TOK_KEYWORD(min)
- TOK_KEYWORD(mod)
-+TOK_KEYWORD(ocp_int8)
- TOK_KEYWORD(none)
- TOK_KEYWORD(offset)
- TOK_KEYWORD(size)
-diff --git a/mlir/lib/AsmParser/TypeParser.cpp b/mlir/lib/AsmParser/TypeParser.cpp
-index 0617e733171841be03cd5bc0547bb7b7ef0637dd..c4775b69e842ea6daed57808353eed45b7813c64 100644
---- a/mlir/lib/AsmParser/TypeParser.cpp
-+++ b/mlir/lib/AsmParser/TypeParser.cpp
-@@ -58,6 +58,7 @@ OptionalParseResult Parser::parseOptionalType(Type &type) {
-   case Token::kw_f80:
-   case Token::kw_f128:
-   case Token::kw_index:
-+  case Token::kw_ocp_int8:
-   case Token::kw_none:
-   case Token::kw_token:
-   case Token::exclamation_identifier:
-@@ -371,6 +372,10 @@ Type Parser::parseNonFunctionType() {
-     consumeToken(Token::kw_index);
-     return builder.getIndexType();
- 
-+  case Token::kw_ocp_int8:
-+    consumeToken(Token::kw_ocp_int8);
-+    return builder.getType<OCPInt8Type>();
-+
-   // none-type
-   case Token::kw_none:
-     consumeToken(Token::kw_none);
 diff --git a/mlir/lib/Conversion/GPUToSPIRV/GPUToSPIRV.cpp b/mlir/lib/Conversion/GPUToSPIRV/GPUToSPIRV.cpp
 index 9848f04ab4e7a181b4f3bfcb4c461f124df87a8c..3799c50f7a5550b986c1238dc8b08ae938f26b3f 100644
 --- a/mlir/lib/Conversion/GPUToSPIRV/GPUToSPIRV.cpp
@@ -1769,7 +1507,7 @@ index 25fb4027c36034299c64ca1279d0bb1155f48f3c..0833846c098cd59b3bca27b263d94478
        TosaOpConvert<tosa::ConstOp, replaceConstant<tosa::ConstOp>>,
        TosaOpConvert<tosa::ConstShapeOp, replaceConstant<tosa::ConstShapeOp>>,
 diff --git a/mlir/lib/Conversion/TosaToSPIRVTosa/TosaToSPIRVTosaPass.cpp b/mlir/lib/Conversion/TosaToSPIRVTosa/TosaToSPIRVTosaPass.cpp
-index 937d1d0e6f2ee80fa76aa2889476f82a02be8dca..3096419b2d711e972984afec5c62255a56ed6a1c 100644
+index 937d1d0e6f2ee80fa76aa2889476f82a02be8dca..b47950ebd27a224c867a31a77a1451d93084d0df 100644
 --- a/mlir/lib/Conversion/TosaToSPIRVTosa/TosaToSPIRVTosaPass.cpp
 +++ b/mlir/lib/Conversion/TosaToSPIRVTosa/TosaToSPIRVTosaPass.cpp
 @@ -75,18 +75,25 @@ spirv::VerCapExtAttr getDefaultVerCapExtAttr(MLIRContext *context) {
@@ -1894,7 +1632,7 @@ index 937d1d0e6f2ee80fa76aa2889476f82a02be8dca..3096419b2d711e972984afec5c62255a
 +      }
 +      Type valueType = block.getValueType();
 +      if (isa<mxint8Type>(valueType))
-+        valueType = OCPInt8Type::get(&getContext());
++        valueType = MXI8Type::get(&getContext());
 +      elementType = spirv::TensorScaledBlockArmType::getChecked(
 +          [&] { return getOperation()->emitOpError(); }, valueType,
 +          block.getScaleType(), {32});
@@ -1932,7 +1670,7 @@ index 937d1d0e6f2ee80fa76aa2889476f82a02be8dca..3096419b2d711e972984afec5c62255a
  
  } // namespace tosa
 diff --git a/mlir/lib/Dialect/SPIRV/IR/CMakeLists.txt b/mlir/lib/Dialect/SPIRV/IR/CMakeLists.txt
-index 2f45a32105d100a9c554c5b221567f69f0a3b565..3586340ac5fc9da8e1ad23a5f110804ef03138f0 100644
+index 500d5fbb9e50084f8353d7e18c8cc9c4a366025a..f3022d1338b10b26ddfb7dc1e2b762d75057d6d1 100644
 --- a/mlir/lib/Dialect/SPIRV/IR/CMakeLists.txt
 +++ b/mlir/lib/Dialect/SPIRV/IR/CMakeLists.txt
 @@ -31,6 +31,7 @@ add_mlir_dialect_library(MLIRSPIRVDialect
@@ -1957,36 +1695,20 @@ index 2f45a32105d100a9c554c5b221567f69f0a3b565..3586340ac5fc9da8e1ad23a5f110804e
    intrinsics_gen
  
 diff --git a/mlir/lib/Dialect/SPIRV/IR/CastOps.cpp b/mlir/lib/Dialect/SPIRV/IR/CastOps.cpp
-index 5884afca0fe774d367ea212299bc20cb6c6fd710..88bb3059cb45333165f7776a957933532f20210d 100644
+index cf79482e904e7ac24bcae48c78ddd7e6aabe26be..f4ec07c7412d7c6a2bc101b5ac18eeca71e952a0 100644
 --- a/mlir/lib/Dialect/SPIRV/IR/CastOps.cpp
 +++ b/mlir/lib/Dialect/SPIRV/IR/CastOps.cpp
-@@ -20,6 +20,25 @@
- using namespace mlir::spirv::AttrNames;
+@@ -34,8 +34,7 @@ LogicalResult BitcastExtractEXTOp::verify() {
  
- namespace mlir::spirv {
-+LogicalResult BitcastExtractEXTOp::verify() {
-+  Type baseType = getBase().getType();
-+  Type resultType = getResult().getType();
-+  auto baseVector = dyn_cast<VectorType>(baseType);
-+  auto resultVector = dyn_cast<VectorType>(resultType);
-+  if (static_cast<bool>(baseVector) != static_cast<bool>(resultVector) ||
-+      (baseVector &&
-+       baseVector.getNumElements() != resultVector.getNumElements()))
-+    return emitOpError(
-+        "base and result must have the same number of components");
-+
-+  Type baseElement = baseVector ? baseVector.getElementType() : baseType;
-+  Type resultElement =
-+      resultVector ? resultVector.getElementType() : resultType;
+   Type baseElement = getElementTypeOrSelf(baseType);
+   Type resultElement = getElementTypeOrSelf(resultType);
+-  if (baseElement.getIntOrFloatBitWidth() <=
+-      resultElement.getIntOrFloatBitWidth())
 +  if (getNumericalBitWidth(baseElement) <= getNumericalBitWidth(resultElement))
-+    return emitOpError(
-+        "result components must be narrower than base components");
-+  return success();
-+}
- 
- static FailureOr<std::pair<Type, Type>>
- getCastOpOperandAndResultElementType(Operation *op) {
-@@ -65,8 +84,8 @@ static LogicalResult verifyCastOp(Operation *op,
+     return emitOpError(
+         "result components must be narrower than base components");
+   return success();
+@@ -85,8 +84,8 @@ static LogicalResult verifyCastOp(Operation *op,
      return failure();
    auto [operandElemTy, resultElemTy] = *elemTypes;
  
@@ -1998,7 +1720,7 @@ index 5884afca0fe774d367ea212299bc20cb6c6fd710..88bb3059cb45333165f7776a95793353
  
    if (requireSameBitWidth) {
 diff --git a/mlir/lib/Dialect/SPIRV/IR/DotProductOps.cpp b/mlir/lib/Dialect/SPIRV/IR/DotProductOps.cpp
-index c76f9475f99382ac190c7a1511a1c2c10e653f99..5874f505eb8a5e55c17b5da1ad5be356b0db9f88 100644
+index c8463d33784177d760593f8821f57f01c5846ffa..5c387448e3d100035a0598b98b5d7915074770f1 100644
 --- a/mlir/lib/Dialect/SPIRV/IR/DotProductOps.cpp
 +++ b/mlir/lib/Dialect/SPIRV/IR/DotProductOps.cpp
 @@ -36,7 +36,7 @@ static std::optional<spirv::Version> getDotProductMaxVersion() {
@@ -2039,7 +1761,7 @@ index c76f9475f99382ac190c7a1511a1c2c10e653f99..5874f505eb8a5e55c17b5da1ad5be356
    Type factorTy = op->getOperand(0).getType();
    auto dotOp = cast<IntegerDotProductOpTy>(op);
 diff --git a/mlir/lib/Dialect/SPIRV/IR/SPIRVAttributes.cpp b/mlir/lib/Dialect/SPIRV/IR/SPIRVAttributes.cpp
-index f1940091ca23854e95fda2562ad75d79bb84288e..bf696d54a7bb48c2f8087471b89b869592bd6b8a 100644
+index d5066cd7f1b7fab726222f5ca2976f1ed4c41952..639836859b27d2a6970109b14effd4eef1ce2adb 100644
 --- a/mlir/lib/Dialect/SPIRV/IR/SPIRVAttributes.cpp
 +++ b/mlir/lib/Dialect/SPIRV/IR/SPIRVAttributes.cpp
 @@ -11,6 +11,7 @@
@@ -2050,7 +1772,7 @@ index f1940091ca23854e95fda2562ad75d79bb84288e..bf696d54a7bb48c2f8087471b89b8695
  #include "llvm/ADT/TypeSwitch.h"
  #include "llvm/Support/InterleavedRange.h"
  
-@@ -347,6 +348,38 @@ spirv::ResourceLimitsAttr spirv::TargetEnvAttr::getResourceLimits() const {
+@@ -367,6 +368,38 @@ spirv::ResourceLimitsAttr spirv::TargetEnvAttr::getResourceLimits() const {
  #define GET_ATTRDEF_CLASSES
  #include "mlir/Dialect/SPIRV/IR/SPIRVAttributes.cpp.inc"
  
@@ -2090,101 +1812,21 @@ index f1940091ca23854e95fda2562ad75d79bb84288e..bf696d54a7bb48c2f8087471b89b8695
  // Attribute Parsing
  //===----------------------------------------------------------------------===//
 diff --git a/mlir/lib/Dialect/SPIRV/IR/SPIRVDialect.cpp b/mlir/lib/Dialect/SPIRV/IR/SPIRVDialect.cpp
-index a87cc552c48a68a9ab50398b1faf5edd918addbe..3abe12bb1a2f542e5fff0e9dc7c91cd787baa2c8 100644
+index 61105c4929ce8362becab46d2770276b2611b666..99d6301b941440c7e6a946813be9d7da2ba68b61 100644
 --- a/mlir/lib/Dialect/SPIRV/IR/SPIRVDialect.cpp
 +++ b/mlir/lib/Dialect/SPIRV/IR/SPIRVDialect.cpp
-@@ -25,6 +25,7 @@
- #include "mlir/IR/MLIRContext.h"
- #include "mlir/Parser/Parser.h"
- #include "mlir/Transforms/InliningUtils.h"
-+#include "llvm/ADT/DenseSet.h"
- #include "llvm/ADT/Sequence.h"
- #include "llvm/ADT/StringExtras.h"
- #include "llvm/ADT/TypeSwitch.h"
-@@ -146,6 +147,39 @@ std::string SPIRVDialect::getAttributeName(Decoration decoration) {
- // Type Parsing
- //===----------------------------------------------------------------------===//
- 
-+/// Find microscaling elements in composite types, including recursive structs.
-+/// Storage restrictions only apply to the sub-byte formats.
-+static bool containsMicroscalingType(Type type, bool subByteOnly,
-+                                     llvm::SmallDenseSet<Type, 8> &visited) {
-+  if (!visited.insert(type).second)
-+    return false;
-+  if (isa<Float4E2M1FNType, Float6E2M3FNType, Float6E3M2FNType>(type) ||
-+      (!subByteOnly && isa<Float8E8M0FNUType, OCPInt8Type>(type)))
-+    return true;
-+  if (auto composite = dyn_cast<CompositeType>(type)) {
-+    if (auto structType = dyn_cast<StructType>(composite))
-+      return llvm::any_of(structType.getElementTypes(), [&](Type element) {
-+        return containsMicroscalingType(element, subByteOnly, visited);
-+      });
-+    return containsMicroscalingType(composite.getElementType(0), subByteOnly,
-+                                    visited);
-+  }
-+  if (auto pointer = dyn_cast<PointerType>(type))
-+    return containsMicroscalingType(pointer.getPointeeType(), subByteOnly,
-+                                    visited);
-+  return false;
-+}
-+
-+static bool containsSubByteMicroscalingType(Type type) {
-+  llvm::SmallDenseSet<Type, 8> visited;
-+  return containsMicroscalingType(type, /*subByteOnly=*/true, visited);
-+}
-+
-+static bool isMicroscalingType(Type type) {
-+  llvm::SmallDenseSet<Type, 8> visited;
-+  return containsMicroscalingType(type, /*subByteOnly=*/false, visited);
-+}
-+
- // Forward declarations.
- template <typename ValTy>
- static std::optional<ValTy> parseAndVerify(SPIRVDialect const &dialect,
-@@ -165,10 +199,13 @@ static Type parseAndVerifyType(SPIRVDialect const &dialect,
-   if (parser.parseType(type))
-     return Type();
- 
--  // Allow SPIR-V dialect types.
+@@ -168,6 +168,10 @@ static Type parseAndVerifyType(SPIRVDialect const &dialect,
    if (&type.getDialect() == &dialect)
      return type;
  
-+  // OCPInt8Type has no parameters, so no further validation is needed.
-+  if (isa<OCPInt8Type>(type))
++  // MXI8Type has no parameters, so no further validation is needed.
++  if (isa<MXI8Type>(type))
 +    return type;
 +
    // Check other allowed types.
-   if (auto t = dyn_cast<FloatType>(type)) {
-     if (!ScalarType::isValid(t)) {
-@@ -248,6 +285,11 @@ static Type parseAndVerifyMatrixType(SPIRVDialect const &dialect,
-           << t.getElementType();
-       return Type();
-     }
-+    if (isMicroscalingType(t.getElementType())) {
-+      parser.emitError(typeLoc,
-+                       "microscaling types are not supported in matrices");
-+      return Type();
-+    }
-   } else {
-     parser.emitError(typeLoc, "matrix must be composed using vector "
-                               "type, got ")
-@@ -374,6 +416,15 @@ static Type parseCooperativeMatrixType(SPIRVDialect const &dialect,
-   if (!elementTy)
-     return {};
- 
-+  // CooperativeMatrixType::get does not validate the element type. The
-+  // extension does not enable cooperative matrices for these types.
-+  if (isMicroscalingType(elementTy)) {
-+    parser.emitError(
-+        parser.getCurrentLocation(),
-+        "microscaling types are not supported in cooperative matrices");
-+    return {};
-+  }
-+
-   Scope scope;
-   if (parser.parseComma() ||
-       spirv::parseEnumKeywordAttr(scope, parser, "scope <id>"))
-@@ -433,9 +484,44 @@ static Type parseTensorArmType(SPIRVDialect const &dialect,
+   if (auto t = dyn_cast<FunctionType>(type); t && allowFunctionType) {
+     if (t.getNumResults() > 1) {
+@@ -447,9 +451,44 @@ static Type parseTensorArmType(SPIRVDialect const &dialect,
    if (parser.parseGreater())
      return {};
  
@@ -2229,34 +1871,7 @@ index a87cc552c48a68a9ab50398b1faf5edd918addbe..3abe12bb1a2f542e5fff0e9dc7c91cd7
  // TODO: Reorder methods to be utilities first and parse*Type
  // methods in alphabetical order
  //
-@@ -465,6 +551,13 @@ static Type parsePointerType(SPIRVDialect const &dialect,
-         << storageClassSpec;
-     return Type();
-   }
-+  if (*storageClass != StorageClass::Function &&
-+      *storageClass != StorageClass::Private &&
-+      containsSubByteMicroscalingType(pointeeType)) {
-+    parser.emitError(storageClassLoc,
-+                     "FP4 and FP6 types require Function or Private storage");
-+    return Type();
-+  }
-   if (parser.parseGreater())
-     return Type();
-   return PointerType::get(pointeeType, *storageClass);
-@@ -630,6 +723,12 @@ static Type parseImageType(SPIRVDialect const &dialect,
-   if (!value)
-     return Type();
- 
-+  if (isMicroscalingType(std::get<0>(*value))) {
-+    parser.emitError(parser.getCurrentLocation(),
-+                     "microscaling types are not supported in images");
-+    return Type();
-+  }
-+
-   if (parser.parseGreater())
-     return Type();
-   return ImageType::get(*value);
-@@ -874,6 +973,8 @@ Type SPIRVDialect::parseType(DialectAsmParser &parser) const {
+@@ -919,6 +958,8 @@ Type SPIRVDialect::parseType(DialectAsmParser &parser) const {
      return parseMatrixType(*this, parser);
    if (keyword == "arm.tensor")
      return parseTensorArmType(*this, parser);
@@ -2265,7 +1880,7 @@ index a87cc552c48a68a9ab50398b1faf5edd918addbe..3abe12bb1a2f542e5fff0e9dc7c91cd7
    parser.emitError(parser.getNameLoc(), "unknown SPIR-V type: ") << keyword;
    return Type();
  }
-@@ -1011,11 +1112,18 @@ static void print(TensorArmType type, DialectAsmPrinter &os) {
+@@ -1060,11 +1101,19 @@ static void print(TensorArmType type, DialectAsmPrinter &os) {
    os << "x" << type.getElementType() << ">";
  }
  
@@ -2280,12 +1895,13 @@ index a87cc552c48a68a9ab50398b1faf5edd918addbe..3abe12bb1a2f542e5fff0e9dc7c91cd7
    TypeSwitch<Type>(type)
        .Case<ArrayType, CooperativeMatrixType, PointerType, RuntimeArrayType,
              ImageType, SampledImageType, SamplerType, NamedBarrierType,
--            StructType, MatrixType, TensorArmType>(
-+            StructType, MatrixType, TensorArmType, TensorScaledBlockArmType>(
+-            StructType, MatrixType, TensorArmType, UntypedPointerType>(
++            StructType, MatrixType, TensorArmType, TensorScaledBlockArmType,
++            UntypedPointerType>(
            [&](auto type) { print(type, os); })
        .DefaultUnreachable("Unhandled SPIR-V type");
  }
-@@ -1045,7 +1153,15 @@ LogicalResult SPIRVDialect::verifyOperationAttribute(Operation *op,
+@@ -1094,7 +1143,15 @@ LogicalResult SPIRVDialect::verifyOperationAttribute(Operation *op,
    StringRef symbol = attribute.getName().strref();
    Attribute attr = attribute.getValue();
  
@@ -2539,28 +2155,28 @@ index 0000000000000000000000000000000000000000..07ad608a592f737a18f6d2cb7a069a96
 +  return success();
 +}
 diff --git a/mlir/lib/Dialect/SPIRV/IR/SPIRVOpUtils.h b/mlir/lib/Dialect/SPIRV/IR/SPIRVOpUtils.h
-index d084fbcb8b3ae905383c9df3fc5a47f821d7e2ce..d2e8643dbd7eda14f5bb99be7084d00158ea7c0b 100644
+index d084fbcb8b3ae905383c9df3fc5a47f821d7e2ce..420187c46209ef08d283e9adf08c8a476aee97c6 100644
 --- a/mlir/lib/Dialect/SPIRV/IR/SPIRVOpUtils.h
 +++ b/mlir/lib/Dialect/SPIRV/IR/SPIRVOpUtils.h
-@@ -10,6 +10,11 @@
+@@ -9,6 +9,10 @@
+ #include "mlir/Dialect/SPIRV/IR/SPIRVOps.h"
  
  namespace mlir::spirv {
- 
 +/// Returns the bit width of a scalar numerical type, including MXINT8.
 +inline unsigned getNumericalBitWidth(Type type) {
-+  return isa<OCPInt8Type>(type) ? 8 : type.getIntOrFloatBitWidth();
++  return isa<MXI8Type>(type) ? 8 : type.getIntOrFloatBitWidth();
 +}
+-
 +
  /// Returns the bit width of the `type`.
  inline unsigned getBitWidth(Type type) {
-   if (isa<spirv::PointerType>(type)) {
-@@ -18,13 +23,13 @@ inline unsigned getBitWidth(Type type) {
+@@ -18,13 +22,13 @@ inline unsigned getBitWidth(Type type) {
      return 64;
    }
  
 -  if (type.isIntOrFloat())
 -    return type.getIntOrFloatBitWidth();
-+  if (type.isIntOrFloat() || isa<OCPInt8Type>(type))
++  if (type.isIntOrFloat() || isa<MXI8Type>(type))
 +    return getNumericalBitWidth(type);
  
    if (auto vectorType = dyn_cast<VectorType>(type)) {
@@ -2573,10 +2189,20 @@ index d084fbcb8b3ae905383c9df3fc5a47f821d7e2ce..d2e8643dbd7eda14f5bb99be7084d001
    llvm_unreachable("unhandled bit width computation for type");
  }
 diff --git a/mlir/lib/Dialect/SPIRV/IR/SPIRVOps.cpp b/mlir/lib/Dialect/SPIRV/IR/SPIRVOps.cpp
-index 5204e36997109624dd47c42c317ae86d7d86b5cd..3b9a534abae5dd52b00bb4c19088019acc9c1689 100644
+index b2a46c6f76497129a2d46cc76e00a4c2e6fbbb19..138714c8a89e8f236e84a2011a3bd8fd3025d13f 100644
 --- a/mlir/lib/Dialect/SPIRV/IR/SPIRVOps.cpp
 +++ b/mlir/lib/Dialect/SPIRV/IR/SPIRVOps.cpp
-@@ -588,6 +588,13 @@ ParseResult spirv::ConstantOp::parse(OpAsmParser &parser,
+@@ -432,7 +432,8 @@ LogicalResult spirv::CompositeConstructOp::verify() {
+   SmallVector<unsigned> sizes;
+   for (Value component : constituents) {
+     if (!isa<VectorType>(component.getType()) &&
+-        !component.getType().isIntOrFloat())
++        !component.getType().isIntOrFloat() &&
++        !isa<::mlir::MXI8Type>(component.getType()))
+       return emitOpError("operand type mismatch: expected operand to have "
+                          "a scalar or vector type, but provided ")
+              << component.getType();
+@@ -594,6 +595,13 @@ ParseResult spirv::ConstantOp::parse(OpAsmParser &parser,
        return failure();
    }
  
@@ -2590,58 +2216,59 @@ index 5204e36997109624dd47c42c317ae86d7d86b5cd..3b9a534abae5dd52b00bb4c19088019a
    if (isa<TensorArmType>(type)) {
      if (parser.parseOptionalColon().succeeded())
        if (parser.parseType(type))
-@@ -599,7 +606,8 @@ ParseResult spirv::ConstantOp::parse(OpAsmParser &parser,
+@@ -605,7 +613,7 @@ ParseResult spirv::ConstantOp::parse(OpAsmParser &parser,
  
  void spirv::ConstantOp::print(OpAsmPrinter &printer) {
    printer << ' ' << getValue();
--  if (isa<spirv::ArrayType, spirv::StructType>(getType()))
-+  // The MXINT8 result type differs from its i8 storage attribute type.
-+  if (isa<spirv::ArrayType, spirv::StructType, ::mlir::OCPInt8Type>(getType()))
+-  if (isa<spirv::ArrayType, spirv::StructType>(getType()) &&
++  if (isa<spirv::ArrayType, spirv::StructType, ::mlir::MXI8Type>(getType()) &&
+       !isa<spirv::NullAttr>(getValue()))
      printer << " : " << getType();
  }
- 
-@@ -614,12 +622,16 @@ static LogicalResult verifyConstantType(spirv::ConstantOp op, Attribute value,
-   }
-   if (isa<IntegerAttr, FloatAttr>(value)) {
+@@ -625,6 +633,10 @@ static LogicalResult verifyConstantType(spirv::ConstantOp op, Attribute value,
+                           "result type for null value");
+   if (isa<IntegerAttr, FloatAttr, spirv::NullAttr>(value)) {
      auto valueType = cast<TypedAttr>(value).getType();
 +    // MXINT8 constants use i8 attributes for their raw encoded bits.
-+    if (isa<::mlir::OCPInt8Type>(opType) && isa<IntegerAttr>(value) &&
++    if (isa<::mlir::MXI8Type>(opType) && isa<IntegerAttr>(value) &&
 +        valueType.isInteger(8))
 +      return success();
      if (valueType != opType)
        return op.emitOpError("result type (")
               << opType << ") does not match value type (" << valueType << ")";
-     return success();
-   }
--  if (isa<DenseTypedElementsAttr, SparseElementsAttr>(value)) {
-+  if (isa<DenseElementsAttr, SparseElementsAttr>(value)) {
-     auto valueType = cast<TypedAttr>(value).getType();
-     if (valueType == opType)
-       return success();
-@@ -701,7 +713,7 @@ bool spirv::ConstantOp::isBuildableWith(Type type) {
+@@ -647,7 +659,7 @@ static LogicalResult verifyConstantType(spirv::ConstantOp op, Attribute value,
+       numElements *= t.getNumElements();
+       opElemType = t.getElementType();
+     }
+-    if (!opElemType.isIntOrFloat())
++    if (!opElemType.isIntOrFloat() && !isa<::mlir::MXI8Type>(opElemType))
+       return op.emitOpError("only support nested array result type");
+ 
+     auto valueElemType = shapedType.getElementType();
+@@ -712,7 +724,7 @@ bool spirv::ConstantOp::isBuildableWith(Type type) {
    if (isa<SPIRVDialect>(type.getDialect())) {
      if (auto structType = dyn_cast<spirv::StructType>(type))
        return !structType.isIdentified();
 -    return isa<spirv::ArrayType>(type);
-+    return isa<spirv::ArrayType, ::mlir::OCPInt8Type>(type);
++    return isa<spirv::ArrayType, ::mlir::MXI8Type>(type);
    }
  
    return true;
-@@ -709,6 +721,9 @@ bool spirv::ConstantOp::isBuildableWith(Type type) {
+@@ -720,6 +732,9 @@ bool spirv::ConstantOp::isBuildableWith(Type type) {
  
  spirv::ConstantOp spirv::ConstantOp::getZero(Type type, Location loc,
                                               OpBuilder &builder) {
-+  if (isa<::mlir::OCPInt8Type>(type))
++  if (isa<::mlir::MXI8Type>(type))
 +    return spirv::ConstantOp::create(builder, loc, type,
 +                                     builder.getI8IntegerAttr(0));
    if (auto intType = dyn_cast<IntegerType>(type)) {
      unsigned width = intType.getWidth();
      if (width == 1)
-@@ -723,6 +738,12 @@ spirv::ConstantOp spirv::ConstantOp::getZero(Type type, Location loc,
+@@ -734,6 +749,12 @@ spirv::ConstantOp spirv::ConstantOp::getZero(Type type, Location loc,
    }
    if (auto vectorType = dyn_cast<VectorType>(type)) {
      Type elemType = vectorType.getElementType();
-+    if (isa<::mlir::OCPInt8Type>(elemType)) {
++    if (isa<::mlir::MXI8Type>(elemType)) {
 +      SmallVector<Attribute> elements(vectorType.getNumElements(),
 +                                      builder.getI8IntegerAttr(0));
 +      return spirv::ConstantOp::create(
@@ -2650,21 +2277,21 @@ index 5204e36997109624dd47c42c317ae86d7d86b5cd..3b9a534abae5dd52b00bb4c19088019a
      if (isa<IntegerType>(elemType)) {
        return spirv::ConstantOp::create(
            builder, loc, type,
-@@ -742,6 +763,9 @@ spirv::ConstantOp spirv::ConstantOp::getZero(Type type, Location loc,
+@@ -753,6 +774,9 @@ spirv::ConstantOp spirv::ConstantOp::getZero(Type type, Location loc,
  
  spirv::ConstantOp spirv::ConstantOp::getOne(Type type, Location loc,
                                              OpBuilder &builder) {
-+  if (isa<::mlir::OCPInt8Type>(type))
++  if (isa<::mlir::MXI8Type>(type))
 +    return spirv::ConstantOp::create(builder, loc, type,
 +                                     builder.getI8IntegerAttr(64));
    if (auto intType = dyn_cast<IntegerType>(type)) {
      unsigned width = intType.getWidth();
      if (width == 1)
-@@ -756,6 +780,12 @@ spirv::ConstantOp spirv::ConstantOp::getOne(Type type, Location loc,
+@@ -767,6 +791,12 @@ spirv::ConstantOp spirv::ConstantOp::getOne(Type type, Location loc,
    }
    if (auto vectorType = dyn_cast<VectorType>(type)) {
      Type elemType = vectorType.getElementType();
-+    if (isa<::mlir::OCPInt8Type>(elemType)) {
++    if (isa<::mlir::MXI8Type>(elemType)) {
 +      SmallVector<Attribute> elements(vectorType.getNumElements(),
 +                                      builder.getI8IntegerAttr(64));
 +      return spirv::ConstantOp::create(
@@ -2673,18 +2300,54 @@ index 5204e36997109624dd47c42c317ae86d7d86b5cd..3b9a534abae5dd52b00bb4c19088019a
      if (isa<IntegerType>(elemType)) {
        return spirv::ConstantOp::create(
            builder, loc, type,
-@@ -784,6 +814,10 @@ void mlir::spirv::ConstantOp::getAsmResultNames(
+@@ -795,6 +825,10 @@ void mlir::spirv::ConstantOp::getAsmResultNames(
    IntegerType intTy = dyn_cast<IntegerType>(type);
  
    if (IntegerAttr intCst = dyn_cast<IntegerAttr>(getValue())) {
-+    if (isa<::mlir::OCPInt8Type>(type)) {
-+      specialName << intCst.getInt() << "_ocp_int8";
++    if (isa<::mlir::MXI8Type>(type)) {
++      specialName << intCst.getInt() << "_mxi8";
 +      return setNameFn(getResult(), specialName.str());
 +    }
      assert(intTy);
  
      if (intTy.getWidth() == 1) {
-@@ -1854,7 +1888,7 @@ LogicalResult spirv::ReferenceOfOp::verify() {
+@@ -843,13 +877,22 @@ void mlir::spirv::AddressOfOp::getAsmResultNames(
+ // Returns type of attribute. In case of a TypedAttr this will simply return
+ // the type. But for an ArrayAttr which is untyped and can be multidimensional
+ // it creates the ArrayType recursively.
+-static Type getValueType(Attribute attr) {
++static Type getValueType(Attribute attr, Type expectedType = {}) {
++  // MXINT8 constants store their encoded bits in i8 attributes.
++  if (isa_and_nonnull<::mlir::MXI8Type>(expectedType) &&
++      isa<IntegerAttr>(attr) && cast<IntegerAttr>(attr).getType().isInteger(8))
++    return expectedType;
+   if (auto typedAttr = dyn_cast<TypedAttr>(attr)) {
+     return typedAttr.getType();
+   }
+ 
+   if (auto arrayAttr = dyn_cast<ArrayAttr>(attr)) {
+-    return spirv::ArrayType::get(getValueType(arrayAttr[0]), arrayAttr.size());
++    // Propagate the expected element type through nested arrays so raw i8
++    // attributes can represent MXINT8 elements.
++    auto arrayType = dyn_cast_or_null<spirv::ArrayType>(expectedType);
++    Type elementType = arrayType ? arrayType.getElementType() : Type();
++    return spirv::ArrayType::get(getValueType(arrayAttr[0], elementType),
++                                 arrayAttr.size());
+   }
+ 
+   return nullptr;
+@@ -872,7 +915,9 @@ LogicalResult spirv::EXTConstantCompositeReplicateOp::verify() {
+     possibleTypes.push_back(compositeElementType);
+   }
+ 
+-  if (!is_contained(possibleTypes, valueType)) {
++  if (!llvm::any_of(possibleTypes, [&](Type type) {
++        return getValueType(getValue(), type) == type;
++      })) {
+     return emitError("expected value attribute type ")
+            << interleaved(possibleTypes, " or ") << ", but got: " << valueType;
+   }
+@@ -1954,7 +1999,7 @@ spirv::ReferenceOfOp::verifySymbolUses(SymbolTableCollection &symbolTable) {
  
    auto specConstOp = dyn_cast_or_null<spirv::SpecConstantOp>(specConstSym);
    if (specConstOp)
@@ -2693,7 +2356,7 @@ index 5204e36997109624dd47c42c317ae86d7d86b5cd..3b9a534abae5dd52b00bb4c19088019a
  
    auto specConstCompositeOp =
        dyn_cast_or_null<spirv::SpecConstantCompositeOp>(specConstSym);
-@@ -1902,6 +1936,14 @@ ParseResult spirv::SpecConstantOp::parse(OpAsmParser &parser,
+@@ -2002,6 +2047,14 @@ ParseResult spirv::SpecConstantOp::parse(OpAsmParser &parser,
        parser.parseAttribute(valueAttr, defaultValueAttrName, result.attributes))
      return failure();
  
@@ -2708,7 +2371,7 @@ index 5204e36997109624dd47c42c317ae86d7d86b5cd..3b9a534abae5dd52b00bb4c19088019a
    return success();
  }
  
-@@ -1914,6 +1956,8 @@ void spirv::SpecConstantOp::print(OpAsmPrinter &printer) {
+@@ -2014,6 +2067,8 @@ void spirv::SpecConstantOp::print(OpAsmPrinter &printer) {
            (*this)->getDiscardableAttrOfType<IntegerAttr>(kSpecIdAttrName))
      printer << ' ' << kSpecIdAttrName << '(' << specID.getInt() << ')';
    printer << " = " << getDefaultValue();
@@ -2717,20 +2380,20 @@ index 5204e36997109624dd47c42c317ae86d7d86b5cd..3b9a534abae5dd52b00bb4c19088019a
  }
  
  LogicalResult spirv::SpecConstantOp::verify() {
-@@ -1923,6 +1967,12 @@ LogicalResult spirv::SpecConstantOp::verify() {
+@@ -2023,6 +2078,12 @@ LogicalResult spirv::SpecConstantOp::verify() {
        return emitOpError("SpecId cannot be negative");
  
    auto value = getDefaultValue();
 +  if (TypeAttr valueType = getValueTypeAttr()) {
-+    if (!isa<::mlir::OCPInt8Type>(valueType.getValue()) ||
++    if (!isa<::mlir::MXI8Type>(valueType.getValue()) ||
 +        !isa<IntegerAttr>(value) || !value.getType().isInteger(8))
 +      return emitOpError("explicit value type requires an i8 default value "
-+                         "and ocp_int8 type");
++                         "and mxi8 type");
 +  }
    if (isa<IntegerAttr, FloatAttr>(value)) {
      // Make sure bitwidth is allowed.
      if (!isa<spirv::SPIRVType>(value.getType()))
-@@ -2047,7 +2097,7 @@ LogicalResult spirv::SpecConstantCompositeOp::verify() {
+@@ -2155,7 +2216,7 @@ LogicalResult spirv::SpecConstantCompositeOp::verifySymbolUses(
  
      Type constituentType;
      if (auto specConstOp = dyn_cast<spirv::SpecConstantOp>(constituentOp)) {
@@ -2739,7 +2402,7 @@ index 5204e36997109624dd47c42c317ae86d7d86b5cd..3b9a534abae5dd52b00bb4c19088019a
      } else if (auto specConstCompositeOp =
                     dyn_cast<spirv::SpecConstantCompositeOp>(constituentOp)) {
        constituentType = specConstCompositeOp.getType();
-@@ -2125,7 +2175,7 @@ LogicalResult spirv::EXTSpecConstantCompositeReplicateOp::verify() {
+@@ -2238,7 +2299,7 @@ LogicalResult spirv::EXTSpecConstantCompositeReplicateOp::verifySymbolUses(
    if (!constituentSpecConstOp)
      return emitError("constituent is not a spec constant");
  
@@ -3014,10 +2677,10 @@ index c927ef8c48d58670a736e9ceee83f4add70e65c9..a0a0d3bc2c108ecfab67eca672c140f0
    TensorArmType condType = getConditionType();
    TensorArmType trueValType = getTrueValueType();
 diff --git a/mlir/lib/Dialect/SPIRV/IR/SPIRVTypes.cpp b/mlir/lib/Dialect/SPIRV/IR/SPIRVTypes.cpp
-index efb6cd0b33613e453b29a318ca813d270fc6f1eb..dac543d2a669c28a61d0a3f40b6d000b24a76685 100644
+index fb496102afa9b59a0cab59a160e4d7debb2541a7..1f0eef06c9ee2644aa17918cc178733fd28a9fe7 100644
 --- a/mlir/lib/Dialect/SPIRV/IR/SPIRVTypes.cpp
 +++ b/mlir/lib/Dialect/SPIRV/IR/SPIRVTypes.cpp
-@@ -20,6 +20,7 @@
+@@ -21,6 +21,7 @@
  #include "llvm/Support/ErrorHandling.h"
  
  #include <cstdint>
@@ -3025,85 +2688,84 @@ index efb6cd0b33613e453b29a318ca813d270fc6f1eb..dac543d2a669c28a61d0a3f40b6d000b
  #include <optional>
  
  using namespace mlir;
-@@ -47,7 +48,7 @@ public:
+@@ -34,7 +35,7 @@ containsMicroscalingTypeImpl(Type type, bool subByteOnly,
+   if (!visited.insert(type).second)
+     return false;
+   if (isa<Float4E2M1FNType, Float6E2M3FNType, Float6E3M2FNType>(type) ||
+-      (!subByteOnly && isa<Float8E8M0FNUType>(type)))
++      (!subByteOnly && isa<Float8E8M0FNUType, MXI8Type>(type)))
+     return true;
+   if (auto composite = dyn_cast<spirv::CompositeType>(type)) {
+     if (auto structType = dyn_cast<spirv::StructType>(composite))
+@@ -77,7 +78,7 @@ public:
  
      TypeSwitch<SPIRVType>(type)
          .Case<CooperativeMatrixType, ImageType, PointerType, ScalarType,
--              TensorArmType>(
-+              TensorArmType, TensorScaledBlockArmType>(
+-              TensorArmType, UntypedPointerType>(
++              TensorArmType, TensorScaledBlockArmType, UntypedPointerType>(
              [this](auto concreteType) { addConcrete(concreteType); })
          .Case<ArrayType, MatrixType, RuntimeArrayType, VectorType>(
              [this](auto concreteType) { add(concreteType.getElementType()); })
-@@ -71,6 +72,7 @@ private:
+@@ -109,6 +110,7 @@ private:
    void addConcrete(PointerType type);
    void addConcrete(ScalarType type);
    void addConcrete(TensorArmType type);
 +  void addConcrete(TensorScaledBlockArmType type);
+   void addConcrete(UntypedPointerType type);
  
    template <Extension... Es>
-   void pushExts() {
-@@ -104,7 +106,8 @@ public:
+@@ -143,8 +145,8 @@ public:
  
      TypeSwitch<SPIRVType>(type)
          .Case<CooperativeMatrixType, ImageType, MatrixType, PointerType,
--              RuntimeArrayType, ScalarType, TensorArmType, VectorType>(
+-              RuntimeArrayType, ScalarType, TensorArmType, UntypedPointerType,
+-              VectorType>(
 +              RuntimeArrayType, ScalarType, TensorArmType,
-+              TensorScaledBlockArmType, VectorType>(
++              TensorScaledBlockArmType, UntypedPointerType, VectorType>(
              [this](auto concreteType) { addConcrete(concreteType); })
          .Case([this](ArrayType concreteType) {
            add(concreteType.getElementType());
-@@ -133,6 +136,7 @@ private:
+@@ -181,6 +183,7 @@ private:
    void addConcrete(RuntimeArrayType type);
    void addConcrete(ScalarType type);
    void addConcrete(TensorArmType type);
 +  void addConcrete(TensorScaledBlockArmType type);
+   void addConcrete(UntypedPointerType type);
    void addConcrete(VectorType type);
  
-   template <Capability... Cs>
-@@ -607,6 +611,8 @@ void TypeCapabilityVisitor::addConcrete(RuntimeArrayType type) {
+@@ -751,6 +754,8 @@ void TypeCapabilityVisitor::addConcrete(RuntimeArrayType type) {
  //===----------------------------------------------------------------------===//
  
  bool ScalarType::classof(Type type) {
-+  if (isa<OCPInt8Type>(type))
++  if (isa<MXI8Type>(type))
 +    return true;
    if (auto floatType = dyn_cast<FloatType>(type)) {
      return isValid(floatType);
    }
-@@ -616,8 +622,14 @@ bool ScalarType::classof(Type type) {
+@@ -760,6 +765,10 @@ bool ScalarType::classof(Type type) {
    return false;
  }
  
 +static unsigned getScalarBitWidth(ScalarType type) {
-+  return isa<OCPInt8Type>(type) ? 8 : type.getIntOrFloatBitWidth();
++  return isa<MXI8Type>(type) ? 8 : type.getIntOrFloatBitWidth();
 +}
 +
  bool ScalarType::isValid(FloatType type) {
--  if (type.isF8E4M3FN() || type.isF8E5M2())
-+  if (type.isF8E4M3FN() || type.isF8E5M2() ||
-+      isa<Float4E2M1FNType, Float6E2M3FNType, Float6E3M2FNType,
-+          Float8E8M0FNUType>(type))
+   if (llvm::is_contained({16u, 32u, 64u}, type.getWidth()))
      return true;
-   return llvm::is_contained({16u, 32u, 64u}, type.getWidth());
- }
-@@ -633,6 +645,17 @@ void TypeExtensionVisitor::addConcrete(ScalarType type) {
+@@ -778,6 +787,11 @@ void TypeExtensionVisitor::addConcrete(ScalarType type) {
    if (type.isF8E4M3FN() || type.isF8E5M2())
      pushExts<Extension::SPV_EXT_float8>();
  
-+  if (isa<OCPInt8Type>(type)) {
++  if (isa<MXI8Type>(type)) {
 +    pushExts<Extension::SPV_EXT_ocp_microscaling_types>();
 +    pushExts<Extension::SPV_EXT_float8>();
 +  }
 +
-+  if (isa<Float4E2M1FNType, Float6E2M3FNType, Float6E3M2FNType,
-+          Float8E8M0FNUType>(type)) {
-+    pushExts<Extension::SPV_EXT_ocp_microscaling_types>();
-+    pushExts<Extension::SPV_EXT_float8>();
-+  }
-+
-   // 8- or 16-bit integer/floating-point numbers will require extra extensions
-   // to appear in interface storage classes. See SPV_KHR_16bit_storage and
-   // SPV_KHR_8bit_storage for more details.
-@@ -643,12 +666,12 @@ void TypeExtensionVisitor::addConcrete(ScalarType type) {
+   if (isa<Float4E2M1FNType, Float6E2M3FNType, Float6E3M2FNType,
+           Float8E8M0FNUType>(type)) {
+     pushExts<Extension::SPV_EXT_ocp_microscaling_types>();
+@@ -794,12 +808,12 @@ void TypeExtensionVisitor::addConcrete(ScalarType type) {
    case StorageClass::PushConstant:
    case StorageClass::StorageBuffer:
    case StorageClass::Uniform:
@@ -3118,66 +2780,47 @@ index efb6cd0b33613e453b29a318ca813d270fc6f1eb..dac543d2a669c28a61d0a3f40b6d000b
        pushExts<Extension::SPV_KHR_16bit_storage>();
      break;
    default:
-@@ -657,7 +680,15 @@ void TypeExtensionVisitor::addConcrete(ScalarType type) {
+@@ -808,8 +822,11 @@ void TypeExtensionVisitor::addConcrete(ScalarType type) {
  }
  
  void TypeCapabilityVisitor::addConcrete(ScalarType type) {
 -  unsigned bitwidth = type.getIntOrFloatBitWidth();
 +  unsigned bitwidth = getScalarBitWidth(type);
-+
-+  if (isa<OCPInt8Type>(type)) {
+ 
++  if (isa<MXI8Type>(type)) {
 +    pushCaps<Capability::MXInt8EXT>();
 +  }
-+  // Interface storage capabilities may return before the scalar capability
-+  // dispatch below.
-+  if (isa<Float8E8M0FNUType>(type))
-+    pushCaps<Capability::Float8UnsignedE8M0EXT>();
- 
-   // 8- or 16-bit integer/floating-point numbers will require extra capabilities
-   // to appear in interface storage classes. See SPV_KHR_16bit_storage and
-@@ -719,13 +750,19 @@ void TypeCapabilityVisitor::addConcrete(ScalarType type) {
+   // Interface storage capabilities may return before the scalar capability
+   // dispatch below.
+   if (isa<Float8E8M0FNUType>(type))
+@@ -875,7 +892,7 @@ void TypeCapabilityVisitor::addConcrete(ScalarType type) {
      default:
        llvm_unreachable("invalid bitwidth to getCapabilities");
      }
 -  } else {
-+  } else if (!isa<OCPInt8Type>(type)) {
++  } else if (!isa<MXI8Type>(type)) {
      assert(isa<FloatType>(type));
      switch (bitwidth) {
-+    case 4:
-+      pushCaps<Capability::Float4EXT>();
-+      break;
-+    case 6:
-+      pushCaps<Capability::Float6EXT>();
-+      break;
-     case 8: {
-       if (type.isF8E4M3FN() || type.isF8E5M2())
-         pushCaps<Capability::Float8EXT>();
--      else
-+      else if (!isa<Float8E8M0FNUType>(type))
-         llvm_unreachable("invalid 8-bit float type to getCapabilities");
-       break;
-     }
-@@ -765,7 +802,7 @@ bool SPIRVType::classof(Type type) {
+     case 4:
+@@ -927,7 +944,7 @@ bool SPIRVType::classof(Type type) {
  }
  
  bool SPIRVType::isScalarOrVector() {
 -  return isIntOrFloat() || isa<VectorType>(*this);
-+  return isIntOrFloat() || isa<OCPInt8Type, VectorType>(*this);
++  return isIntOrFloat() || isa<MXI8Type, VectorType>(*this);
  }
  
  void SPIRVType::getExtensions(SPIRVType::ExtensionArrayRefVector &extensions,
-@@ -789,8 +826,8 @@ std::optional<int64_t> SPIRVType::getSizeInBytes() {
-         // physical, and only with non-externally visible shader Storage
-         // Classes: Workgroup, CrossWorkgroup, Private, Function, Input, and
-         // Output."
+@@ -956,7 +973,7 @@ std::optional<int64_t> SPIRVType::getSizeInBytes() {
+         // rule for these formats, so their size in whole bytes cannot be
+         // inferred from their bit width. Return std::nullopt for them as well
+         // to avoid reporting zero bytes after integer division by eight.
 -        int64_t bitWidth = type.getIntOrFloatBitWidth();
--        if (bitWidth == 1)
 +        int64_t bitWidth = getScalarBitWidth(type);
-+        if (bitWidth % 8 != 0)
+         if (bitWidth % 8 != 0)
            return std::nullopt;
          return bitWidth / 8;
-       })
-@@ -804,9 +841,15 @@ std::optional<int64_t> SPIRVType::getSizeInBytes() {
+@@ -971,9 +988,15 @@ std::optional<int64_t> SPIRVType::getSizeInBytes() {
            return *size * type.getNumElements();
          return std::nullopt;
        })
@@ -3194,7 +2837,7 @@ index efb6cd0b33613e453b29a318ca813d270fc6f1eb..dac543d2a669c28a61d0a3f40b6d000b
            return *elementSize * type.getNumElements();
          return std::nullopt;
        })
-@@ -1401,9 +1444,111 @@ TensorArmType::verifyInvariants(function_ref<InFlightDiagnostic()> emitError,
+@@ -1571,9 +1594,111 @@ TensorArmType::verifyInvariants(function_ref<InFlightDiagnostic()> emitError,
      return emitError()
             << "arm.tensor shape dimensions must be either fully dynamic or "
                "completed shaped";
@@ -3213,9 +2856,9 @@ index efb6cd0b33613e453b29a318ca813d270fc6f1eb..dac543d2a669c28a61d0a3f40b6d000b
 +      }
 +    }
 +  }
-   return success();
- }
- 
++  return success();
++}
++
 +//===----------------------------------------------------------------------===//
 +// TensorScaledBlockArmType
 +//===----------------------------------------------------------------------===//
@@ -3271,9 +2914,9 @@ index efb6cd0b33613e453b29a318ca813d270fc6f1eb..dac543d2a669c28a61d0a3f40b6d000b
 +  if (llvm::is_contained(blockShape, 0))
 +    return emitError()
 +           << "tensor scaled block dimensions must be greater than zero";
-+  return success();
-+}
-+
+   return success();
+ }
+ 
 +Type TensorScaledBlockArmType::getValueType() const {
 +  return getImpl()->valueType;
 +}
@@ -3306,97 +2949,41 @@ index efb6cd0b33613e453b29a318ca813d270fc6f1eb..dac543d2a669c28a61d0a3f40b6d000b
  //===----------------------------------------------------------------------===//
  // SPIR-V Dialect
  //===----------------------------------------------------------------------===//
-@@ -1411,5 +1556,5 @@ TensorArmType::verifyInvariants(function_ref<InFlightDiagnostic()> emitError,
+@@ -1581,5 +1706,6 @@ TensorArmType::verifyInvariants(function_ref<InFlightDiagnostic()> emitError,
  void SPIRVDialect::registerTypes() {
    addTypes<ArrayType, CooperativeMatrixType, ImageType, MatrixType,
             NamedBarrierType, PointerType, RuntimeArrayType, SampledImageType,
--           SamplerType, StructType, TensorArmType>();
-+           SamplerType, StructType, TensorArmType, TensorScaledBlockArmType>();
+-           SamplerType, StructType, TensorArmType, UntypedPointerType>();
++           SamplerType, StructType, TensorArmType, TensorScaledBlockArmType,
++           UntypedPointerType>();
  }
 diff --git a/mlir/lib/Dialect/SPIRV/Transforms/SPIRVConversion.cpp b/mlir/lib/Dialect/SPIRV/Transforms/SPIRVConversion.cpp
-index 0d234ebbc3814835f04c612cd90ab37a24b6321d..35afcb143afad0c588039b1ea7bcb0f89b4a5fd7 100644
+index 532ef3c158eafa4be4042c635e0571ce1b43ce04..cd5aa2763e156d6ee1010d59753509ff15d4d356 100644
 --- a/mlir/lib/Dialect/SPIRV/Transforms/SPIRVConversion.cpp
 +++ b/mlir/lib/Dialect/SPIRV/Transforms/SPIRVConversion.cpp
 @@ -175,6 +175,8 @@ static spirv::ScalarType getIndexType(MLIRContext *ctx,
  // SPIR-V dialect. Keeping it local till the use case arises.
  static std::optional<int64_t>
  getTypeNumBytes(const SPIRVConversionOptions &options, Type type) {
-+  if (isa<OCPInt8Type>(type))
++  if (isa<MXI8Type>(type))
 +    return 1;
    if (isa<spirv::ScalarType>(type)) {
      auto bitWidth = type.getIntOrFloatBitWidth();
      // According to the SPIR-V spec:
-@@ -183,7 +185,7 @@ getTypeNumBytes(const SPIRVConversionOptions &options, Type type) {
-     // be used with logical addressing operations, not physical, and only with
-     // non-externally visible shader Storage Classes: Workgroup, CrossWorkgroup,
-     // Private, Function, Input, and Output."
--    if (bitWidth == 1)
-+    if (bitWidth < 8)
-       return std::nullopt;
-     return bitWidth / 8;
-   }
-@@ -261,22 +263,35 @@ getTypeNumBytes(const SPIRVConversionOptions &options, Type type) {
-   return std::nullopt;
- }
+@@ -286,7 +288,7 @@ convertScalarType(const spirv::TargetEnv &targetEnv,
  
--/// Converts a scalar `type` to a suitable type under the given `targetEnv`.
--static Type
--convertScalarType(const spirv::TargetEnv &targetEnv,
--                  const SPIRVConversionOptions &options, spirv::ScalarType type,
--                  std::optional<spirv::StorageClass> storageClass = {}) {
-+/// Returns whether the target environment supports a scalar type.
-+static bool
-+isScalarTypeSupported(const spirv::TargetEnv &targetEnv, spirv::ScalarType type,
-+                      std::optional<spirv::StorageClass> storageClass = {}) {
-   // Get extension and capability requirements for the given type.
-   SmallVector<ArrayRef<spirv::Extension>, 1> extensions;
-   SmallVector<ArrayRef<spirv::Capability>, 2> capabilities;
-   type.getExtensions(extensions, storageClass);
-   type.getCapabilities(capabilities, storageClass);
+   // These formats need explicit encoding or packing to emulate. Widening them
+   // to a 32-bit scalar would change their representation.
+-  if (isa<Float4E2M1FNType, Float6E2M3FNType, Float6E3M2FNType>(type))
++  if (isa<Float4E2M1FNType, Float6E2M3FNType, Float6E3M2FNType, MXI8Type>(type))
+     return nullptr;
  
--  // If all requirements are met, then we can accept this type as-is.
--  if (succeeded(checkCapabilityRequirements(type, targetEnv, capabilities)) &&
--      succeeded(checkExtensionRequirements(type, targetEnv, extensions)))
-+  return succeeded(
-+             checkCapabilityRequirements(type, targetEnv, capabilities)) &&
-+         succeeded(checkExtensionRequirements(type, targetEnv, extensions));
-+}
-+
-+/// Converts a scalar `type` to a suitable type under the given `targetEnv`.
-+static Type
-+convertScalarType(const spirv::TargetEnv &targetEnv,
-+                  const SPIRVConversionOptions &options, spirv::ScalarType type,
-+                  std::optional<spirv::StorageClass> storageClass = {}) {
-+  if (isScalarTypeSupported(targetEnv, type, storageClass))
-     return type;
- 
-+  // These formats need explicit encoding or packing to emulate. Widening them
-+  // to a 32-bit scalar would change their representation.
-+  if (isa<Float4E2M1FNType, Float6E2M3FNType, Float6E3M2FNType, OCPInt8Type>(
-+          type))
-+    return nullptr;
-+
    // Otherwise we need to adjust the type, which really means adjusting the
-   // bitwidth given this is a scalar type.
-   if (!options.emulateLT32BitScalarTypes)
-@@ -1732,13 +1747,22 @@ SPIRVTypeConverter::SPIRVTypeConverter(spirv::TargetEnvAttr targetAttr,
-   });
- 
-   addConversion([this](FloatType floatType) -> std::optional<Type> {
-+    if (floatType.getWidth() == 8) {
-+      if (auto scalarType = dyn_cast<spirv::ScalarType>(floatType);
-+          scalarType && isScalarTypeSupported(this->targetEnv, scalarType))
-+        return floatType;
-+      return convert8BitFloatType(this->options, floatType);
-+    }
-     if (auto scalarType = dyn_cast<spirv::ScalarType>(floatType))
-       return convertScalarType(this->targetEnv, this->options, scalarType);
--    if (floatType.getWidth() == 8)
--      return convert8BitFloatType(this->options, floatType);
+@@ -1758,6 +1760,11 @@ SPIRVTypeConverter::SPIRVTypeConverter(spirv::TargetEnvAttr targetAttr,
      return Type();
    });
  
-+  addConversion([this](OCPInt8Type type) {
++  addConversion([this](MXI8Type type) {
 +    return convertScalarType(this->targetEnv, this->options,
 +                             cast<spirv::ScalarType>(type));
 +  });
@@ -3404,8 +2991,27 @@ index 0d234ebbc3814835f04c612cd90ab37a24b6321d..35afcb143afad0c588039b1ea7bcb0f8
    addConversion([this](ComplexType complexType) {
      return convertComplexType(this->targetEnv, this->options, complexType);
    });
+diff --git a/mlir/lib/Dialect/SPIRV/Transforms/UnifyAliasedResourcePass.cpp b/mlir/lib/Dialect/SPIRV/Transforms/UnifyAliasedResourcePass.cpp
+index 4fc154b165f2cb526dbbe00d92e703861c938c89..bcd6cb5010da60340a1d0e2ac67c6166f9260e49 100644
+--- a/mlir/lib/Dialect/SPIRV/Transforms/UnifyAliasedResourcePass.cpp
++++ b/mlir/lib/Dialect/SPIRV/Transforms/UnifyAliasedResourcePass.cpp
+@@ -94,6 +94,14 @@ deduceCanonicalResource(ArrayRef<spirv::SPIRVType> types) {
+   for (const auto &indexedTypes : llvm::enumerate(types)) {
+     spirv::SPIRVType type = indexedTypes.value();
+     assert(type.isScalarOrVector());
++    // MXINT8 resources require updates to the bit-width queries and scalar
++    // checks in the rewrite patterns. Leave these resource sets unchanged.
++    Type scalarType = type;
++    if (auto vectorType = dyn_cast<VectorType>(type))
++      scalarType = vectorType.getElementType();
++    if (!scalarType.isIntOrFloat())
++      return std::nullopt;
++
+     if (auto vectorType = dyn_cast<VectorType>(type)) {
+       if (vectorType.getNumElements() % 2 != 0)
+         return std::nullopt; // Odd-sized vector has special layout
 diff --git a/mlir/lib/Dialect/SPIRV/Transforms/UpdateVCEPass.cpp b/mlir/lib/Dialect/SPIRV/Transforms/UpdateVCEPass.cpp
-index 19511b0c18402c1afe62ccbaaa3fdba2dd7baeae..130f15e72713e534e4ad5bbe435bd164137c73fc 100644
+index 2d7481c2f6099382321355ab4cd80af0dc0dcb3c..d39791e8585219a198ac8fd335cf47516c58f872 100644
 --- a/mlir/lib/Dialect/SPIRV/Transforms/UpdateVCEPass.cpp
 +++ b/mlir/lib/Dialect/SPIRV/Transforms/UpdateVCEPass.cpp
 @@ -13,6 +13,7 @@
@@ -3427,7 +3033,7 @@ index 19511b0c18402c1afe62ccbaaa3fdba2dd7baeae..130f15e72713e534e4ad5bbe435bd164
    void runOnOperation() override;
  };
  } // namespace
-@@ -208,7 +213,7 @@ void UpdateVCEPass::runOnOperation() {
+@@ -223,7 +228,7 @@ void UpdateVCEPass::runOnOperation() {
      // Spec constants have no results, so their types are conveyed by
      // attributes.
      if (auto specConst = dyn_cast<spirv::SpecConstantOp>(op))
@@ -3436,13 +3042,13 @@ index 19511b0c18402c1afe62ccbaaa3fdba2dd7baeae..130f15e72713e534e4ad5bbe435bd164
      if (auto specComposite = dyn_cast<spirv::SpecConstantCompositeOp>(op))
        valueTypes.push_back(specComposite.getType());
      if (auto specReplicate =
-@@ -266,8 +271,19 @@ void UpdateVCEPass::runOnOperation() {
+@@ -281,8 +286,19 @@ void UpdateVCEPass::runOnOperation() {
      }
    }
  
-+  auto selected = spirv::deduceExtInstSetVersions(module);
++  auto selected = spirv::deduceExtInstSetVersions(moduleOp);
 +  if (failed(selected) ||
-+      failed(spirv::validateExtInstSetLimits(module, *selected,
++      failed(spirv::validateExtInstSetLimits(moduleOp, *selected,
 +                                             importLimitOverride.getValue())))
 +    return signalPassFailure();
 +
@@ -3450,14 +3056,14 @@ index 19511b0c18402c1afe62ccbaaa3fdba2dd7baeae..130f15e72713e534e4ad5bbe435bd164
    auto triple = spirv::VerCapExtAttr::get(
        deducedVersion, deducedCapabilities.getArrayRef(),
        deducedExtensions.getArrayRef(), &getContext());
-   module.setVceTripleAttr(triple);
+   moduleOp.setVceTripleAttr(triple);
 +  if (selected->getEntries().empty())
-+    module->removeAttr(spirv::getExtInstSetsAttrName());
++    moduleOp->removeAttr(spirv::getExtInstSetsAttrName());
 +  else
-+    module->setAttr(spirv::getExtInstSetsAttrName(), *selected);
++    moduleOp->setAttr(spirv::getExtInstSetsAttrName(), *selected);
  }
 diff --git a/mlir/lib/Dialect/SPIRV/Utils/LayoutUtils.cpp b/mlir/lib/Dialect/SPIRV/Utils/LayoutUtils.cpp
-index 2ca16cda1fa4cf38aa4e1f4f202e7816823f1ad2..a82a1356559401bc19aaca4cc4766e2a11498e8e 100644
+index 2ca16cda1fa4cf38aa4e1f4f202e7816823f1ad2..59585a9417c447a28b91980c4fac53333d572307 100644
 --- a/mlir/lib/Dialect/SPIRV/Utils/LayoutUtils.cpp
 +++ b/mlir/lib/Dialect/SPIRV/Utils/LayoutUtils.cpp
 @@ -174,7 +174,9 @@ VulkanLayoutUtils::getScalarTypeAlignment(Type scalarType) {
@@ -3465,136 +3071,14 @@ index 2ca16cda1fa4cf38aa4e1f4f202e7816823f1ad2..a82a1356559401bc19aaca4cc4766e2a
    // 3. "A scalar, vector or matrix type has an extended alignment equal to its
    // base alignment."
 -  unsigned bitWidth = scalarType.getIntOrFloatBitWidth();
-+  unsigned bitWidth = isa<::mlir::OCPInt8Type>(scalarType)
++  unsigned bitWidth = isa<::mlir::MXI8Type>(scalarType)
 +                          ? 8
 +                          : scalarType.getIntOrFloatBitWidth();
    if (bitWidth == 1)
      return 1;
    return bitWidth / 8;
-diff --git a/mlir/lib/Dialect/Tosa/Transforms/TosaProfileCompliance.cpp b/mlir/lib/Dialect/Tosa/Transforms/TosaProfileCompliance.cpp
-index 8a692280da682cb3896465fcffe336f208865512..89bde6bfa86b7013a91d0d2cb53d66132835c924 100644
---- a/mlir/lib/Dialect/Tosa/Transforms/TosaProfileCompliance.cpp
-+++ b/mlir/lib/Dialect/Tosa/Transforms/TosaProfileCompliance.cpp
-@@ -19,8 +19,9 @@ using namespace mlir::tosa;
- // minutes) during InstCombine and greedy register allocation due to
- // instrumentation overhead. Disable optimization under ASan/HWAsan/MSan to keep
- // build times manageable.
--#if LLVM_ADDRESS_SANITIZER_BUILD || LLVM_HWADDRESS_SANITIZER_BUILD ||          \
--    LLVM_MEMORY_SANITIZER_BUILD
-+#if __has_attribute(optnone) &&                                                \
-+    (LLVM_ADDRESS_SANITIZER_BUILD || LLVM_HWADDRESS_SANITIZER_BUILD ||         \
-+     LLVM_MEMORY_SANITIZER_BUILD)
- __attribute__((optnone))
- #else
- LLVM_ATTRIBUTE_MINSIZE
-diff --git a/mlir/lib/IR/AsmPrinter.cpp b/mlir/lib/IR/AsmPrinter.cpp
-index 93fdf69cf286d56e14ef7d460d5f689e65d3eb05..099c27c37c3438bbc144930349978bda3005869a 100644
---- a/mlir/lib/IR/AsmPrinter.cpp
-+++ b/mlir/lib/IR/AsmPrinter.cpp
-@@ -2696,7 +2696,10 @@ void AsmPrinter::Impl::printDenseTypedElementsAttr(DenseTypedElementsAttr attr,
-   auto elementType = type.getElementType();
- 
-   // Check to see if we should format this attribute as a hex string.
--  if (allowHex && printerFlags.shouldPrintElementsAttrWithHex(attr)) {
-+  if (allowHex &&
-+      (elementType.isIntOrIndexOrFloat() ||
-+       llvm::isa<ComplexType>(elementType)) &&
-+      printerFlags.shouldPrintElementsAttrWithHex(attr)) {
-     ArrayRef<char> rawData = attr.getRawData();
-     if (llvm::endianness::native == llvm::endianness::big) {
-       // Convert endianess in big-endian(BE) machines. `rawData` is BE in BE
-@@ -2744,6 +2747,12 @@ void AsmPrinter::Impl::printDenseTypedElementsAttr(DenseTypedElementsAttr attr,
-     printDenseElementsAttrImpl(attr.isSplat(), type, os, [&](unsigned index) {
-       printDenseIntElement(*(valueIt + index), os, elementType);
-     });
-+  } else if (llvm::isa<OCPInt8Type>(elementType)) {
-+    auto valueIt = attr.value_begin<Attribute>();
-+    printDenseElementsAttrImpl(attr.isSplat(), type, os, [&](unsigned index) {
-+      auto value = llvm::cast<IntegerAttr>(*(valueIt + index));
-+      printDenseIntElement(value.getValue(), os, value.getType());
-+    });
-   } else {
-     assert(llvm::isa<FloatType>(elementType) && "unexpected element type");
-     auto valueIt = attr.value_begin<APFloat>();
-@@ -2844,6 +2853,7 @@ void AsmPrinter::Impl::printTypeImpl(Type type) {
-       .Case<Float64Type>([&](Type) { os << "f64"; })
-       .Case<Float80Type>([&](Type) { os << "f80"; })
-       .Case<Float128Type>([&](Type) { os << "f128"; })
-+      .Case<OCPInt8Type>([&](Type) { os << "ocp_int8"; })
-       .Case([&](IntegerType integerTy) {
-         if (integerTy.isSigned())
-           os << 's';
-diff --git a/mlir/lib/IR/BuiltinAttributes.cpp b/mlir/lib/IR/BuiltinAttributes.cpp
-index 876f5f878fdeaa5fac5ac4cd1198c32906973388..6cb849c98dadfb468651bda1f6ec4e9702d3f1f5 100644
---- a/mlir/lib/IR/BuiltinAttributes.cpp
-+++ b/mlir/lib/IR/BuiltinAttributes.cpp
-@@ -1561,6 +1561,10 @@ Attribute SparseElementsAttr::getZeroAttr() const {
-   if (llvm::isa<DenseStringElementsAttr>(getValues()))
-     return StringAttr::get("", eltType);
- 
-+  // OCP INT8 elements use signless i8 attributes for their encoded bits.
-+  if (llvm::isa<OCPInt8Type>(eltType))
-+    return IntegerAttr::get(IntegerType::get(eltType.getContext(), 8), 0);
-+
-   // Otherwise, this is an integer.
-   return IntegerAttr::get(eltType, 0);
- }
-diff --git a/mlir/lib/IR/BuiltinTypes.cpp b/mlir/lib/IR/BuiltinTypes.cpp
-index 845143f863d943a3e3695a7c15095ce011512f69..7903b4c7b05f81114a8de532c0371c442621ade2 100644
---- a/mlir/lib/IR/BuiltinTypes.cpp
-+++ b/mlir/lib/IR/BuiltinTypes.cpp
-@@ -18,6 +18,7 @@
- #include "mlir/IR/Dialect.h"
- #include "mlir/IR/TensorEncoding.h"
- #include "mlir/IR/TypeUtilities.h"
-+#include "llvm/ADT/APFixedPoint.h"
- #include "llvm/ADT/APFloat.h"
- #include "llvm/ADT/APInt.h"
- #include "llvm/ADT/Sequence.h"
-@@ -149,6 +150,32 @@ IntegerType::convertFromAttribute(Attribute attr,
-   return success();
- }
- 
-+//===----------------------------------------------------------------------===//
-+// OCPInt8 Type
-+//===----------------------------------------------------------------------===//
-+
-+llvm::FixedPointSemantics OCPInt8Type::getFixedPointSemantics() {
-+  // Saturation is selected by a conversion operation, not by the value type.
-+  return {/*Width=*/8, /*Scale=*/6, /*IsSigned=*/true,
-+          /*IsSaturated=*/false, /*HasUnsignedPadding=*/false};
-+}
-+
-+size_t OCPInt8Type::getDenseElementBitSize() const { return 8; }
-+
-+Attribute OCPInt8Type::convertToAttribute(ArrayRef<char> rawData) const {
-+  return IntegerType::get(getContext(), 8).convertToAttribute(rawData);
-+}
-+
-+LogicalResult
-+OCPInt8Type::convertFromAttribute(Attribute attr,
-+                                  SmallVectorImpl<char> &result) const {
-+  auto intAttr = dyn_cast<IntegerAttr>(attr);
-+  if (!intAttr || !intAttr.getType().isSignlessInteger(8))
-+    return failure();
-+  return cast<IntegerType>(intAttr.getType())
-+      .convertFromAttribute(attr, result);
-+}
-+
- //===----------------------------------------------------------------------===//
- // Index Type
- //===----------------------------------------------------------------------===//
-@@ -437,7 +464,7 @@ bool TensorType::isValidElementType(Type type) {
-   // types. Dialects are expected to verify that tensor types have a valid
-   // element type within that dialect.
-   return llvm::isa<ComplexType, FloatType, IntegerType, OpaqueType, VectorType,
--                   IndexType>(type) ||
-+                   IndexType, OCPInt8Type>(type) ||
-          !llvm::isa<BuiltinDialect>(type.getDialect());
- }
- 
 diff --git a/mlir/lib/Target/SPIRV/Deserialization/DeserializeOps.cpp b/mlir/lib/Target/SPIRV/Deserialization/DeserializeOps.cpp
-index acb43b6e04bd67155247aa2f594a6c1407f828e8..6079a213aeb0713ec6f1bc74e7d802ec8bfb1eac 100644
+index f4b4eb2772105776e239d03abd9fda948dd24c4e..3aec1d5746cd6c91ed22359397c45a2c415c920a 100644
 --- a/mlir/lib/Target/SPIRV/Deserialization/DeserializeOps.cpp
 +++ b/mlir/lib/Target/SPIRV/Deserialization/DeserializeOps.cpp
 @@ -13,9 +13,11 @@
@@ -3609,7 +3093,7 @@ index acb43b6e04bd67155247aa2f594a6c1407f828e8..6079a213aeb0713ec6f1bc74e7d802ec
  #include "mlir/Target/SPIRV/SPIRVBinaryUtils.h"
  #include "mlir/Target/SPIRV/SPIRVExtInstSets.h"
  #include "llvm/ADT/STLExtras.h"
-@@ -68,7 +70,7 @@ Value spirv::Deserializer::getValue(uint32_t id) {
+@@ -75,7 +77,7 @@ Value spirv::Deserializer::getValue(uint32_t id) {
    }
    if (auto constOp = getSpecConstant(id)) {
      auto referenceOfOp = spirv::ReferenceOfOp::create(
@@ -3618,15 +3102,15 @@ index acb43b6e04bd67155247aa2f594a6c1407f828e8..6079a213aeb0713ec6f1bc74e7d802ec
          SymbolRefAttr::get(constOp.getOperation()));
      return referenceOfOp.getReference();
    }
-@@ -239,6 +241,7 @@ LogicalResult spirv::Deserializer::processInstruction(
-   case spirv::Opcode::OpTypeStruct:
+@@ -273,6 +275,7 @@ LogicalResult spirv::Deserializer::processInstruction(
    case spirv::Opcode::OpTypePointer:
+   case spirv::Opcode::OpTypeUntypedPointerKHR:
    case spirv::Opcode::OpTypeTensorARM:
 +  case spirv::Opcode::OpTypeTensorScaledBlockARM:
    case spirv::Opcode::OpTypeGraphARM:
    case spirv::Opcode::OpTypeCooperativeMatrixKHR:
      return processType(opcode, operands);
-@@ -510,8 +513,18 @@ LogicalResult spirv::Deserializer::processExtInst(ArrayRef<uint32_t> operands) {
+@@ -544,8 +547,18 @@ LogicalResult spirv::Deserializer::processExtInst(ArrayRef<uint32_t> operands) {
    SmallVector<uint32_t, 4> slicedOperands;
    slicedOperands.append(operands.begin(), std::next(operands.begin(), 2));
    slicedOperands.append(std::next(operands.begin(), 4), operands.end());
@@ -3648,7 +3132,7 @@ index acb43b6e04bd67155247aa2f594a6c1407f828e8..6079a213aeb0713ec6f1bc74e7d802ec
  
  namespace mlir {
 diff --git a/mlir/lib/Target/SPIRV/Deserialization/Deserializer.cpp b/mlir/lib/Target/SPIRV/Deserialization/Deserializer.cpp
-index 029c2f24de24f473e797fc3a35db887301ea8bce..1ba0e0edb1003e9ec63ea6badf27a9952d91ad8e 100644
+index 3d7a096c0f46c65b744e541be8e7f36397b94d06..d8a2429c13f30ff649e5cdb435ca6d585599c678 100644
 --- a/mlir/lib/Target/SPIRV/Deserialization/Deserializer.cpp
 +++ b/mlir/lib/Target/SPIRV/Deserialization/Deserializer.cpp
 @@ -14,6 +14,7 @@
@@ -3659,7 +3143,7 @@ index 029c2f24de24f473e797fc3a35db887301ea8bce..1ba0e0edb1003e9ec63ea6badf27a995
  #include "mlir/Dialect/SPIRV/IR/SPIRVOps.h"
  #include "mlir/Dialect/SPIRV/IR/SPIRVTypes.h"
  #include "mlir/Dialect/SPIRV/IR/TargetAndABI.h"
-@@ -112,12 +113,40 @@ LogicalResult spirv::Deserializer::deserialize() {
+@@ -114,12 +115,40 @@ LogicalResult spirv::Deserializer::deserialize() {
             << " is not supported: expected OpFunctionParameter or OpFunction";
  
    attachVCETriple();
@@ -3689,18 +3173,18 @@ index 029c2f24de24f473e797fc3a35db887301ea8bce..1ba0e0edb1003e9ec63ea6badf27a995
 +               << importName << "'";
 +    }
 +  }
-+  auto selected = spirv::deduceExtInstSetVersions(*module);
++  auto selected = spirv::deduceExtInstSetVersions(*moduleOp);
 +  if (failed(selected))
 +    return failure();
 +  if (!selected->getEntries().empty())
-+    module->getOperation()->setAttr(spirv::getExtInstSetsAttrName(), *selected);
++    (*moduleOp)->setAttr(spirv::getExtInstSetsAttrName(), *selected);
 +  return success();
 +}
 +
  OwningOpRef<spirv::ModuleOp> spirv::Deserializer::collect() {
-   return std::move(module);
+   return std::move(moduleOp);
  }
-@@ -1028,13 +1057,13 @@ std::string spirv::Deserializer::getSpecConstantSymbol(uint32_t id) {
+@@ -1018,13 +1047,13 @@ std::string spirv::Deserializer::getSpecConstantSymbol(uint32_t id) {
    return constName;
  }
  
@@ -3720,33 +3204,17 @@ index 029c2f24de24f473e797fc3a35db887301ea8bce..1ba0e0edb1003e9ec63ea6badf27a995
    if (decorations.count(resultID)) {
      for (auto attr : decorations[resultID].getAttrs())
        setInherentOrDiscardableAttr(op, attr.getName(), attr.getValue());
-@@ -1240,6 +1269,25 @@ LogicalResult spirv::Deserializer::processType(spirv::Opcode opcode,
-                    spirv::FPEncoding::Float8E5M2EXT &&
+@@ -1268,6 +1297,9 @@ LogicalResult spirv::Deserializer::processType(spirv::Opcode opcode,
+                    spirv::FPEncoding::Float8UnsignedE8M0EXT &&
                 bitWidth == 8)
-         floatTy = opBuilder.getF8E5M2Type();
-+      else if (spirv::FPEncoding(operands[2]) ==
-+                   spirv::FPEncoding::Float4E2M1EXT &&
-+               bitWidth == 4)
-+        floatTy = Float4E2M1FNType::get(context);
-+      else if (spirv::FPEncoding(operands[2]) ==
-+                   spirv::FPEncoding::Float6E2M3EXT &&
-+               bitWidth == 6)
-+        floatTy = Float6E2M3FNType::get(context);
-+      else if (spirv::FPEncoding(operands[2]) ==
-+                   spirv::FPEncoding::Float6E3M2EXT &&
-+               bitWidth == 6)
-+        floatTy = Float6E3M2FNType::get(context);
-+      else if (spirv::FPEncoding(operands[2]) ==
-+                   spirv::FPEncoding::Float8UnsignedE8M0EXT &&
-+               bitWidth == 8)
-+        floatTy = opBuilder.getF8E8M0Type();
+         floatTy = opBuilder.getF8E8M0Type();
 +      else if (spirv::FPEncoding(operands[2]) == spirv::FPEncoding::MXInt8EXT &&
 +               bitWidth == 8)
-+        floatTy = ::mlir::OCPInt8Type::get(context);
++        floatTy = ::mlir::MXI8Type::get(context);
        else
          return emitError(unknownLoc, "unsupported OpTypeFloat FP encoding: ")
                 << operands[2] << " and bitWidth " << bitWidth;
-@@ -1285,6 +1333,8 @@ LogicalResult spirv::Deserializer::processType(spirv::Opcode opcode,
+@@ -1315,6 +1347,8 @@ LogicalResult spirv::Deserializer::processType(spirv::Opcode opcode,
      return processMatrixType(operands);
    case spirv::Opcode::OpTypeTensorARM:
      return processTensorARMType(operands);
@@ -3755,7 +3223,7 @@ index 029c2f24de24f473e797fc3a35db887301ea8bce..1ba0e0edb1003e9ec63ea6badf27a995
    case spirv::Opcode::OpTypeGraphARM:
      return processGraphTypeARM(operands);
    default:
-@@ -1620,10 +1670,16 @@ spirv::Deserializer::processTensorARMType(ArrayRef<uint32_t> operands) {
+@@ -1657,10 +1691,16 @@ spirv::Deserializer::processTensorARMType(ArrayRef<uint32_t> operands) {
                       "OpTypeTensorARM references undefined element type ")
             << operands[1];
  
@@ -3775,7 +3243,7 @@ index 029c2f24de24f473e797fc3a35db887301ea8bce..1ba0e0edb1003e9ec63ea6badf27a995
  
    IntegerAttr rankAttr = getConstantInt(operands[2]);
    if (!rankAttr)
-@@ -1632,8 +1688,7 @@ spirv::Deserializer::processTensorARMType(ArrayRef<uint32_t> operands) {
+@@ -1669,8 +1709,7 @@ spirv::Deserializer::processTensorARMType(ArrayRef<uint32_t> operands) {
    unsigned rank = rankAttr.getValue().getZExtValue();
    if (size == 3) {
      SmallVector<int64_t, 4> shape(rank, ShapedType::kDynamic);
@@ -3785,7 +3253,7 @@ index 029c2f24de24f473e797fc3a35db887301ea8bce..1ba0e0edb1003e9ec63ea6badf27a995
    }
  
    std::optional<std::pair<Attribute, Type>> shapeInfo =
-@@ -1651,7 +1706,52 @@ spirv::Deserializer::processTensorARMType(ArrayRef<uint32_t> operands) {
+@@ -1688,7 +1727,52 @@ spirv::Deserializer::processTensorARMType(ArrayRef<uint32_t> operands) {
                                     "dimension size");
      shape.push_back(dimIntAttr.getValue().getSExtValue());
    }
@@ -3839,11 +3307,11 @@ index 029c2f24de24f473e797fc3a35db887301ea8bce..1ba0e0edb1003e9ec63ea6badf27a995
    return success();
  }
  
-@@ -1824,6 +1924,18 @@ LogicalResult spirv::Deserializer::processConstant(ArrayRef<uint32_t> operands,
+@@ -1874,6 +1958,18 @@ LogicalResult spirv::Deserializer::processConstant(ArrayRef<uint32_t> operands,
  
    auto resultID = operands[1];
  
-+  if (isa<::mlir::OCPInt8Type>(resultType)) {
++  if (isa<::mlir::MXI8Type>(resultType)) {
 +    if (failed(checkOperandSizeForBitwidth(8)))
 +      return failure();
 +    auto attr =
@@ -3858,31 +3326,15 @@ index 029c2f24de24f473e797fc3a35db887301ea8bce..1ba0e0edb1003e9ec63ea6badf27a995
    if (auto intType = dyn_cast<IntegerType>(resultType)) {
      auto bitwidth = intType.getWidth();
      if (failed(checkOperandSizeForBitwidth(bitwidth))) {
-@@ -1888,6 +2000,14 @@ LogicalResult spirv::Deserializer::processConstant(ArrayRef<uint32_t> operands,
-     } else if (floatType.isF8E5M2()) {
-       APInt data(8, operands[2]);
-       value = APFloat(APFloat::Float8E5M2(), data);
-+    } else if (isa<Float4E2M1FNType>(floatType)) {
-+      value = APFloat(APFloat::Float4E2M1FN(), APInt(4, operands[2]));
-+    } else if (isa<Float6E2M3FNType>(floatType)) {
-+      value = APFloat(APFloat::Float6E2M3FN(), APInt(6, operands[2]));
-+    } else if (isa<Float6E3M2FNType>(floatType)) {
-+      value = APFloat(APFloat::Float6E3M2FN(), APInt(6, operands[2]));
-+    } else if (isa<Float8E8M0FNUType>(floatType)) {
-+      value = APFloat(APFloat::Float8E8M0FNU(), APInt(8, operands[2]));
-     }
- 
-     auto attr = opBuilder.getFloatAttr(floatType, value);
-@@ -2203,7 +2323,15 @@ spirv::Deserializer::processConstantNull(ArrayRef<uint32_t> operands) {
+@@ -2303,7 +2399,14 @@ spirv::Deserializer::processConstantNull(ArrayRef<uint32_t> operands) {
  
    auto resultID = operands[1];
    Attribute attr;
 -  if (resultType.isIntOrFloat() || isa<VectorType>(resultType)) {
-+  if (isa<::mlir::OCPInt8Type>(resultType)) {
++  if (isa<::mlir::MXI8Type>(resultType)) {
 +    attr = opBuilder.getI8IntegerAttr(0);
 +  } else if (auto vectorType = dyn_cast<VectorType>(resultType);
-+             vectorType &&
-+             isa<::mlir::OCPInt8Type>(vectorType.getElementType())) {
++             vectorType && isa<::mlir::MXI8Type>(vectorType.getElementType())) {
 +    SmallVector<Attribute> elements(vectorType.getNumElements(),
 +                                    opBuilder.getI8IntegerAttr(0));
 +    attr = DenseElementsAttr::get(vectorType, elements);
@@ -3891,10 +3343,10 @@ index 029c2f24de24f473e797fc3a35db887301ea8bce..1ba0e0edb1003e9ec63ea6badf27a995
    } else if (auto tensorType = dyn_cast<TensorArmType>(resultType)) {
      if (auto element = opBuilder.getZeroAttr(tensorType.getElementType()))
 diff --git a/mlir/lib/Target/SPIRV/Deserialization/Deserializer.h b/mlir/lib/Target/SPIRV/Deserialization/Deserializer.h
-index 543db3c99bddb0558761b52db63041a034b39d3e..bdafcbdc1699048383b8964acf4325835c83c8e2 100644
+index a959c8a537f6b37c57f70efab52d77d1f8e1277f..ddfbc648b327148295df7af75cc983f7c77287c0 100644
 --- a/mlir/lib/Target/SPIRV/Deserialization/Deserializer.h
 +++ b/mlir/lib/Target/SPIRV/Deserialization/Deserializer.h
-@@ -254,7 +254,8 @@ private:
+@@ -259,7 +259,8 @@ private:
  
    /// Creates a spirv::SpecConstantOp.
    spirv::SpecConstantOp createSpecConstant(Location loc, uint32_t resultID,
@@ -3904,7 +3356,7 @@ index 543db3c99bddb0558761b52db63041a034b39d3e..bdafcbdc1699048383b8964acf432583
  
    /// Gets the GraphConstantARM ID attribute and result type with the given
    /// result <id>.
-@@ -334,6 +335,8 @@ private:
+@@ -342,6 +343,8 @@ private:
  
    LogicalResult processTensorARMType(ArrayRef<uint32_t> operands);
  
@@ -3913,7 +3365,7 @@ index 543db3c99bddb0558761b52db63041a034b39d3e..bdafcbdc1699048383b8964acf432583
    LogicalResult processGraphTypeARM(ArrayRef<uint32_t> operands);
  
    LogicalResult processGraphEntryPointARM(ArrayRef<uint32_t> operands);
-@@ -576,6 +579,10 @@ private:
+@@ -584,6 +587,10 @@ private:
                                                 uint32_t instructionID,
                                                 ArrayRef<uint32_t> words);
  
@@ -3924,7 +3376,7 @@ index 543db3c99bddb0558761b52db63041a034b39d3e..bdafcbdc1699048383b8964acf432583
    /// Method to deserialize an operation in the SPIR-V dialect that is a mirror
    /// of an instruction in the SPIR-V spec. This is auto generated if hasOpcode
    /// == 1 and autogenSerialization == 1 in ODS.
-@@ -694,6 +701,13 @@ private:
+@@ -702,6 +709,13 @@ private:
    // Result <id> to value mapping.
    DenseMap<uint32_t, Value> valueMap;
  
@@ -3939,7 +3391,7 @@ index 543db3c99bddb0558761b52db63041a034b39d3e..bdafcbdc1699048383b8964acf432583
    DenseMap<uint32_t, Type> undefMap;
  
 diff --git a/mlir/lib/Target/SPIRV/Serialization/SerializeOps.cpp b/mlir/lib/Target/SPIRV/Serialization/SerializeOps.cpp
-index da311c386a3242ebc68542c40c5c471fedabdadf..0b9f3f56f5ffbcb36e6ff9ca0a866f98a950dfc3 100644
+index 36cfa6b82833bf654f1afce45892d9cd767930d3..ecd8b2e4e0d6696de642ba6f71b8b717c2d94f8e 100644
 --- a/mlir/lib/Target/SPIRV/Serialization/SerializeOps.cpp
 +++ b/mlir/lib/Target/SPIRV/Serialization/SerializeOps.cpp
 @@ -107,7 +107,8 @@ LogicalResult Serializer::processConstantCompositeReplicateOp(
@@ -3953,7 +3405,7 @@ index da311c386a3242ebc68542c40c5c471fedabdadf..0b9f3f56f5ffbcb36e6ff9ca0a866f98
      // Emit the OpDecorate instruction for SpecId.
      if (auto specID = op->getDiscardableAttrOfType<IntegerAttr>("spec_id")) {
 diff --git a/mlir/lib/Target/SPIRV/Serialization/Serializer.cpp b/mlir/lib/Target/SPIRV/Serialization/Serializer.cpp
-index e92ef88ed64371de8d2feba5690b25795c94c107..b9593f3f83880fadcc8eb63402c9f8f1b4a22260 100644
+index 3cf36271745bbe57b6547765273fdc5b9fc2d58a..03b443876ec9fb438ed41330d3cc726202fcf613 100644
 --- a/mlir/lib/Target/SPIRV/Serialization/Serializer.cpp
 +++ b/mlir/lib/Target/SPIRV/Serialization/Serializer.cpp
 @@ -15,6 +15,7 @@
@@ -3972,28 +3424,28 @@ index e92ef88ed64371de8d2feba5690b25795c94c107..b9593f3f83880fadcc8eb63402c9f8f1
  #include <optional>
  
  #define DEBUG_TYPE "spirv-serialization"
-@@ -127,6 +129,16 @@ LogicalResult Serializer::serialize() {
-   if (failed(module.verifyInvariants()))
+@@ -128,6 +130,16 @@ LogicalResult Serializer::serialize() {
+   if (failed(moduleOp.verifyInvariants()))
      return failure();
  
-+  if (Attribute attr = module->getAttr(spirv::getExtInstSetsAttrName())) {
++  if (Attribute attr = moduleOp->getAttr(spirv::getExtInstSetsAttrName())) {
 +    extInstSets = dyn_cast<spirv::ExtInstSetsAttr>(attr);
 +    if (!extInstSets)
-+      return module.emitError("'spirv.ext_inst_sets' must be a "
-+                              "spirv::ExtInstSetsAttr");
++      return moduleOp.emitError("'spirv.ext_inst_sets' must be a "
++                                "spirv::ExtInstSetsAttr");
 +    if (failed(spirv::ExtInstSetsAttr::verify(
-+            [&] { return module.emitError(); }, extInstSets.getEntries())))
++            [&] { return moduleOp.emitError(); }, extInstSets.getEntries())))
 +      return failure();
 +  }
 +
    // TODO: handle the other sections
    processCapability();
    if (failed(processExtension())) {
-@@ -665,6 +677,13 @@ LogicalResult Serializer::prepareBasicType(
+@@ -669,6 +681,13 @@ LogicalResult Serializer::prepareBasicType(
      return success();
    }
  
-+  if (isa<::mlir::OCPInt8Type>(type)) {
++  if (isa<::mlir::MXI8Type>(type)) {
 +    typeEnum = spirv::Opcode::OpTypeFloat;
 +    operands.push_back(8);
 +    operands.push_back(static_cast<uint32_t>(spirv::FPEncoding::MXInt8EXT));
@@ -4003,26 +3455,7 @@ index e92ef88ed64371de8d2feba5690b25795c94c107..b9593f3f83880fadcc8eb63402c9f8f1
    if (auto floatType = dyn_cast<FloatType>(type)) {
      typeEnum = spirv::Opcode::OpTypeFloat;
      operands.push_back(floatType.getWidth());
-@@ -679,6 +698,18 @@ LogicalResult Serializer::prepareBasicType(
-       operands.push_back(
-           static_cast<uint32_t>(spirv::FPEncoding::Float8E5M2EXT));
-     }
-+    if (isa<Float4E2M1FNType>(floatType))
-+      operands.push_back(
-+          static_cast<uint32_t>(spirv::FPEncoding::Float4E2M1EXT));
-+    if (isa<Float6E2M3FNType>(floatType))
-+      operands.push_back(
-+          static_cast<uint32_t>(spirv::FPEncoding::Float6E2M3EXT));
-+    if (isa<Float6E3M2FNType>(floatType))
-+      operands.push_back(
-+          static_cast<uint32_t>(spirv::FPEncoding::Float6E3M2EXT));
-+    if (isa<Float8E8M0FNUType>(floatType))
-+      operands.push_back(
-+          static_cast<uint32_t>(spirv::FPEncoding::Float8UnsignedE8M0EXT));
- 
-     return success();
-   }
-@@ -915,6 +946,36 @@ LogicalResult Serializer::prepareBasicType(
+@@ -937,6 +956,36 @@ LogicalResult Serializer::prepareBasicType(
      return success();
    }
  
@@ -4059,7 +3492,7 @@ index e92ef88ed64371de8d2feba5690b25795c94c107..b9593f3f83880fadcc8eb63402c9f8f1
    if (auto tensorArmType = dyn_cast<TensorArmType>(type)) {
      uint32_t elementTypeID = 0;
      uint32_t rank = 0;
-@@ -1024,9 +1085,9 @@ Serializer::prepareGraphType(Location loc, GraphType type,
+@@ -1046,14 +1095,14 @@ Serializer::prepareGraphType(Location loc, GraphType type,
  
  uint32_t Serializer::prepareConstant(Location loc, Type constType,
                                       Attribute valueAttr) {
@@ -4067,22 +3500,37 @@ index e92ef88ed64371de8d2feba5690b25795c94c107..b9593f3f83880fadcc8eb63402c9f8f1
 -    return id;
 -  }
 +  uint32_t scalarID = prepareConstantScalar(loc, constType, valueAttr);
-+  if (scalarID || isa<::mlir::OCPInt8Type>(constType))
++  if (scalarID || isa<::mlir::MXI8Type>(constType))
 +    return scalarID;
  
    // This is a composite literal. We need to handle each component separately
    // and then emit an OpConstantComposite for the whole.
-@@ -1102,6 +1163,9 @@ Serializer::prepareDenseElementsConstant(Location loc, Type constType,
+ 
+-  if (auto id = getConstantID(valueAttr)) {
++  if (auto id = constCompositeIDMap.lookup({valueAttr, constType})) {
+     return id;
+   }
+ 
+@@ -1081,7 +1130,7 @@ uint32_t Serializer::prepareConstant(Location loc, Type constType,
+     return 0;
+   }
+ 
+-  constIDMap[valueAttr] = resultID;
++  constCompositeIDMap[{valueAttr, constType}] = resultID;
+   return resultID;
+ }
+ 
+@@ -1128,6 +1177,9 @@ Serializer::prepareDenseElementsConstant(Location loc, Type constType,
      if (auto attr = dyn_cast<DenseFPElementsAttr>(valueAttr)) {
        return prepareConstantFp(loc, attr.getValues<FloatAttr>()[index]);
      }
-+    if (isa<::mlir::OCPInt8Type>(constType))
++    if (isa<::mlir::MXI8Type>(constType))
 +      return prepareConstant(loc, constType,
 +                             valueAttr.getValues<Attribute>()[index]);
      return 0;
    }
  
-@@ -1166,6 +1230,44 @@ Serializer::prepareDenseElementsConstant(Location loc, Type constType,
+@@ -1192,6 +1244,31 @@ Serializer::prepareDenseElementsConstant(Location loc, Type constType,
  
  uint32_t Serializer::prepareConstantScalar(Location loc, Attribute valueAttr,
                                             bool isSpec) {
@@ -4093,26 +3541,13 @@ index e92ef88ed64371de8d2feba5690b25795c94c107..b9593f3f83880fadcc8eb63402c9f8f1
 +
 +uint32_t Serializer::prepareConstantScalar(Location loc, Type constType,
 +                                           Attribute valueAttr, bool isSpec) {
-+  if (isa<::mlir::OCPInt8Type>(constType)) {
-+    uint32_t bits = 0;
-+    if (auto intAttr = dyn_cast<IntegerAttr>(valueAttr)) {
-+      if (!intAttr.getType().isInteger(8)) {
-+        emitError(loc,
-+                  "expected an 8-bit integer attribute for MXINT8 constant");
-+        return 0;
-+      }
-+      bits = static_cast<uint32_t>(intAttr.getInt() & 0xff);
-+    } else if (auto stringAttr = dyn_cast<StringAttr>(valueAttr)) {
-+      StringRef value = stringAttr.getValue();
-+      if (!value.consume_front("0x") || value.size() != 2 ||
-+          value.getAsInteger(16, bits)) {
-+        emitError(loc, "expected a two-digit hex byte for MXINT8 constant");
-+        return 0;
-+      }
-+    } else {
-+      emitError(loc, "expected an 8-bit value for MXINT8 constant");
++  if (isa<::mlir::MXI8Type>(constType)) {
++    auto intAttr = dyn_cast<IntegerAttr>(valueAttr);
++    if (!intAttr || !intAttr.getType().isInteger(8)) {
++      emitError(loc, "expected an 8-bit integer attribute for MXINT8 constant");
 +      return 0;
 +    }
++    uint32_t bits = static_cast<uint32_t>(intAttr.getValue().getZExtValue());
 +    uint32_t typeID = 0;
 +    if (failed(processType(loc, constType, typeID)))
 +      return 0;
@@ -4127,24 +3562,49 @@ index e92ef88ed64371de8d2feba5690b25795c94c107..b9593f3f83880fadcc8eb63402c9f8f1
    if (auto floatAttr = dyn_cast<FloatAttr>(valueAttr)) {
      return prepareConstantFp(loc, floatAttr, isSpec);
    }
-@@ -1346,10 +1448,12 @@ uint32_t Serializer::prepareConstantFp(Location loc, FloatAttr floatAttr,
-     } words = llvm::bit_cast<DoubleWord>(value.convertToDouble());
-     encodeInstructionInto(typesGlobalValues, opcode,
-                           {typeID, resultID, words.word1, words.word2});
--  } else if (llvm::is_contained({&APFloat::IEEEhalf(), &APFloat::BFloat(),
--                                 &APFloat::Float8E4M3FN(),
--                                 &APFloat::Float8E5M2()},
--                                semantics)) {
-+  } else if (llvm::is_contained(
-+                 {&APFloat::IEEEhalf(), &APFloat::BFloat(),
-+                  &APFloat::Float8E4M3FN(), &APFloat::Float8E5M2(),
-+                  &APFloat::Float4E2M1FN(), &APFloat::Float6E2M3FN(),
-+                  &APFloat::Float6E3M2FN(), &APFloat::Float8E8M0FNU()},
-+                 semantics)) {
-     uint32_t word =
-         static_cast<uint32_t>(value.bitcastToAPInt().getZExtValue());
-     encodeInstructionInto(typesGlobalValues, opcode, {typeID, resultID, word});
-@@ -1653,12 +1757,59 @@ LogicalResult Serializer::encodeExtensionInstruction(
+@@ -1400,13 +1477,22 @@ uint32_t Serializer::prepareConstantFp(Location loc, FloatAttr floatAttr,
+ // Returns type of attribute. In case of a TypedAttr this will simply return
+ // the type. But for an ArrayAttr which is untyped and can be multidimensional
+ // it creates the ArrayType recursively.
+-static Type getValueType(Attribute attr) {
++static Type getValueType(Attribute attr, Type expectedType = {}) {
++  // MXINT8 constants store their encoded bits in i8 attributes.
++  if (isa_and_nonnull<::mlir::MXI8Type>(expectedType) &&
++      isa<IntegerAttr>(attr) && cast<IntegerAttr>(attr).getType().isInteger(8))
++    return expectedType;
+   if (auto typedAttr = dyn_cast<TypedAttr>(attr)) {
+     return typedAttr.getType();
+   }
+ 
+   if (auto arrayAttr = dyn_cast<ArrayAttr>(attr)) {
+-    return spirv::ArrayType::get(getValueType(arrayAttr[0]), arrayAttr.size());
++    // Propagate the expected element type through nested arrays so raw i8
++    // attributes can represent MXINT8 elements.
++    auto arrayType = dyn_cast_or_null<spirv::ArrayType>(expectedType);
++    Type elementType = arrayType ? arrayType.getElementType() : Type();
++    return spirv::ArrayType::get(getValueType(arrayAttr[0], elementType),
++                                 arrayAttr.size());
+   }
+ 
+   return nullptr;
+@@ -1425,7 +1511,6 @@ uint32_t Serializer::prepareConstantCompositeReplicate(Location loc,
+     return 0;
+   }
+ 
+-  Type valueType = getValueType(valueAttr);
+   if (!valueAttr)
+     return 0;
+ 
+@@ -1435,7 +1520,7 @@ uint32_t Serializer::prepareConstantCompositeReplicate(Location loc,
+   Type elementType = compositeType.getElementType(0);
+ 
+   uint32_t constandID;
+-  if (elementType == valueType) {
++  if (elementType == getValueType(valueAttr, elementType)) {
+     constandID = prepareConstant(loc, elementType, valueAttr);
+   } else {
+     constandID = prepareConstantCompositeReplicate(loc, elementType, valueAttr);
+@@ -1681,12 +1766,59 @@ LogicalResult Serializer::encodeExtensionInstruction(
                                          operands, functionBody)))
      return failure();
  
@@ -4205,7 +3665,7 @@ index e92ef88ed64371de8d2feba5690b25795c94c107..b9593f3f83880fadcc8eb63402c9f8f1
  LogicalResult Serializer::processOperation(Operation *opInst) {
    LLVM_DEBUG(llvm::dbgs() << "[op] '" << opInst->getName() << "'\n");
  
-@@ -1770,7 +1921,7 @@ LogicalResult Serializer::processOpWithoutGrammarAttr(Operation *op,
+@@ -1798,7 +1930,7 @@ LogicalResult Serializer::processOpWithoutGrammarAttr(Operation *op,
    for (Value operand : op->getOperands())
      operands.push_back(getValueID(operand));
  
@@ -4215,7 +3675,7 @@ index e92ef88ed64371de8d2feba5690b25795c94c107..b9593f3f83880fadcc8eb63402c9f8f1
      if (failed(emitDebugLine(functionBody, loc)))
        return failure();
 diff --git a/mlir/lib/Target/SPIRV/Serialization/Serializer.h b/mlir/lib/Target/SPIRV/Serialization/Serializer.h
-index 235c050e7dc7e00b6171ad08a1d3804bb517714f..00a6f71a382ddffc2d35bdf718ae49cb5541c316 100644
+index f1dffb7c485a241d2e68bf17fbf1fd6a4d1721ba..3c3c95b85e6210f16094db7bdb40f876550d0779 100644
 --- a/mlir/lib/Target/SPIRV/Serialization/Serializer.h
 +++ b/mlir/lib/Target/SPIRV/Serialization/Serializer.h
 @@ -254,13 +254,17 @@ private:
@@ -4252,7 +3712,7 @@ index 235c050e7dc7e00b6171ad08a1d3804bb517714f..00a6f71a382ddffc2d35bdf718ae49cb
                                             uint32_t opcode,
 @@ -401,6 +408,9 @@ private:
    /// The SPIR-V module to be serialized.
-   spirv::ModuleOp module;
+   spirv::ModuleOp moduleOp;
  
 +  /// Instruction-set selections used during serialization.
 +  spirv::ExtInstSetsAttr extInstSets;
@@ -4260,11 +3720,25 @@ index 235c050e7dc7e00b6171ad08a1d3804bb517714f..00a6f71a382ddffc2d35bdf718ae49cb
    /// An MLIR builder for getting MLIR constructs.
    mlir::Builder mlirBuilder;
  
+@@ -479,9 +489,12 @@ private:
+   /// Map from type used in SPIR-V module to their <id>s.
+   DenseMap<Type, uint32_t> typeIDMap;
+ 
+-  /// Map from constant values to their <id>s.
++  /// Map from scalar constant values to their <id>s.
+   DenseMap<Attribute, uint32_t> constIDMap;
+ 
++  /// Composite attributes can represent constants with different result types.
++  DenseMap<std::pair<Attribute, Type>, uint32_t> constCompositeIDMap;
++
+   /// Map from a replicated composite constant's value and type to their <id>s.
+   DenseMap<std::pair<Attribute, Type>, uint32_t> constCompositeReplicateIDMap;
+ 
 diff --git a/mlir/tools/mlir-tblgen/CMakeLists.txt b/mlir/tools/mlir-tblgen/CMakeLists.txt
-index 936c84ef58b2b13f9e2b61c61c249256bc50fa82..d256e907c5f20f8ddb5adb1a29325d927994360c 100644
+index e25cdbaf45852ee9f035f4961d8ce3cf79e6f78c..9b7d37c8177549143c3f48317157358297d3b2ae 100644
 --- a/mlir/tools/mlir-tblgen/CMakeLists.txt
 +++ b/mlir/tools/mlir-tblgen/CMakeLists.txt
-@@ -32,6 +32,7 @@ add_tablegen(mlir-tblgen MLIR
+@@ -33,6 +33,7 @@ add_tablegen(mlir-tblgen MLIR
    PassDocGen.cpp
    PassGen.cpp
    RewriterGen.cpp
@@ -4451,7 +3925,7 @@ index 0000000000000000000000000000000000000000..447a19085e9664d5effe09dd7730f0f0
 +    "gen-spirv-ext-inst-set-registry",
 +    "Generate the SPIR-V extended instruction-set registry", emitRegistry);
 diff --git a/mlir/tools/mlir-tblgen/SPIRVUtilsGen.cpp b/mlir/tools/mlir-tblgen/SPIRVUtilsGen.cpp
-index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec8f34066e 100644
+index 4a5247da8561314e8c821f60bff4532cb9695bee..a32ad4d807ed7e0a5e3c6f649995e9a3cde9cbc8 100644
 --- a/mlir/tools/mlir-tblgen/SPIRVUtilsGen.cpp
 +++ b/mlir/tools/mlir-tblgen/SPIRVUtilsGen.cpp
 @@ -17,6 +17,7 @@
@@ -4659,7 +4133,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
    } else {
      // Emit debug info.
      os << formatv("  (void)emitDebugLine(functionBody, {0}.getLoc());\n",
-@@ -821,6 +911,51 @@ static void finalizeDispatchSerializationFn(StringRef opVar, raw_ostream &os) {
+@@ -828,6 +918,51 @@ static void finalizeDispatchSerializationFn(StringRef opVar, raw_ostream &os) {
    os << "}\n\n";
  }
  
@@ -4711,7 +4185,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
  /// Generates code to deserialize the attribute of a SPIRV_Op into `os`. The
  /// generated code reads the `words` of the serialized instruction at
  /// position `wordIndex` and adds the deserialized attribute into `attrList`.
-@@ -828,9 +963,15 @@ static void emitAttributeDeserialization(const Attribute &attr,
+@@ -835,9 +970,15 @@ static void emitAttributeDeserialization(const Attribute &attr,
                                           ArrayRef<SMLoc> loc, StringRef tabs,
                                           StringRef attrList, StringRef attrName,
                                           StringRef words, StringRef wordIndex,
@@ -4728,7 +4202,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
      os << tabs
         << formatv("{0}.push_back(opBuilder.getNamedAttr(\"{1}\", "
                    "opBuilder.getAttr<{2}::{3}Attr>(static_cast<{2}::{3}>("
-@@ -870,7 +1011,7 @@ static void emitAttributeDeserialization(const Attribute &attr,
+@@ -877,7 +1018,7 @@ static void emitAttributeDeserialization(const Attribute &attr,
         << formatv("{0}.push_back(opBuilder.getNamedAttr(\"{1}\", "
                    "TypeAttr::get(getType({2}[{3}++]))));\n",
                    attrList, attrName, words, wordIndex);
@@ -4737,7 +4211,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
                                   "SPIRV_I8OrI16OrF16OrF32OrBF16ConstAttr"},
                                  attr.getAttrDefName()) ||
               attr.getAttrDefName().contains("TensorArm")) {
-@@ -886,6 +1027,8 @@ static void emitAttributeDeserialization(const Attribute &attr,
+@@ -893,6 +1034,8 @@ static void emitAttributeDeserialization(const Attribute &attr,
                    "{1} << \" of \" << {2}.size() << \" processed\";\n",
                    attrName, wordIndex, words);
      os << tabs << "}\n";
@@ -4746,7 +4220,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
      os << tabs
         << formatv("{0}.push_back(opBuilder.getNamedAttr(\"{1}\", "
                    "c.value().first));\n",
-@@ -983,12 +1126,26 @@ static void emitOperandDeserialization(const Operator &op, ArrayRef<SMLoc> loc,
+@@ -990,12 +1133,26 @@ static void emitOperandDeserialization(const Operator &op, ArrayRef<SMLoc> loc,
        }
        os << tabs << "}\n";
      } else {
@@ -4775,7 +4249,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
        os << "  }\n";
      }
    }
-@@ -1022,8 +1179,7 @@ static void emitDecorationDeserialization(const Operator &op, StringRef tabs,
+@@ -1029,8 +1186,7 @@ static void emitDecorationDeserialization(const Operator &op, StringRef tabs,
  }
  
  /// Generates code to deserialize an SPIRV_Op `op` into `os`.
@@ -4785,7 +4259,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
                                          const Operator &op, raw_ostream &os) {
    // If the record has 'autogenSerialization' set to 0, nothing to do
    if (!record->getValueAsBit("autogenSerialization"))
-@@ -1039,6 +1195,33 @@ static void emitDeserializationFunction(const Record *attrClass,
+@@ -1046,6 +1202,33 @@ static void emitDeserializationFunction(const Record *attrClass,
                  "uint32_t> {1}) {{\n",
                  op.getQualCppClassName(), words);
  
@@ -4819,7 +4293,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
    // Special case for ops without attributes in TableGen definitions
    if (op.getNumAttributes() == 0 && op.getNumVariableLengthOperands() == 0) {
      os << formatv("  return processOpWithoutGrammarAttr("
-@@ -1195,19 +1378,25 @@ static void emitExtendedSetDeserializationDispatch(const RecordKeeper &records,
+@@ -1202,19 +1385,25 @@ static void emitExtendedSetDeserializationDispatch(const RecordKeeper &records,
        continue;
      }
      Operator op(def);
@@ -4856,7 +4330,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
    }
  
    // Append the dispatch code for all the extended sets.
-@@ -1223,11 +1412,32 @@ static void emitExtendedSetDeserializationDispatch(const RecordKeeper &records,
+@@ -1230,11 +1419,32 @@ static void emitExtendedSetDeserializationDispatch(const RecordKeeper &records,
    }
  
    os << formatv("  return emitError(unknownLoc, \"unhandled deserialization of "
@@ -4890,7 +4364,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
  /// Emits all the autogenerated serialization/deserializations functions for the
  /// SPIRV_Ops.
  static bool emitSerializationFns(const RecordKeeper &records, raw_ostream &os) {
-@@ -1237,7 +1447,6 @@ static bool emitSerializationFns(const RecordKeeper &records, raw_ostream &os) {
+@@ -1244,7 +1454,6 @@ static bool emitSerializationFns(const RecordKeeper &records, raw_ostream &os) {
    std::string dSerFnString, dDesFnString, serFnString, deserFnString;
    raw_string_ostream dSerFn(dSerFnString), dDesFn(dDesFnString),
        serFn(serFnString), deserFn(deserFnString);
@@ -4898,7 +4372,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
  
    // Emit the serialization and deserialization functions simultaneously.
    StringRef opVar("op");
-@@ -1249,8 +1458,8 @@ static bool emitSerializationFns(const RecordKeeper &records, raw_ostream &os) {
+@@ -1256,8 +1465,8 @@ static bool emitSerializationFns(const RecordKeeper &records, raw_ostream &os) {
    auto defs = records.getAllDerivedDefinitions("SPIRV_Op");
    for (const auto *def : defs) {
      Operator op(def);
@@ -4909,7 +4383,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
      if (def->getValueAsBit("hasOpcode") ||
          def->isSubClassOf("SPIRV_ExtInstOp")) {
        emitSerializationDispatch(op, "  ", opVar, dSerFn);
-@@ -1263,6 +1472,7 @@ static bool emitSerializationFns(const RecordKeeper &records, raw_ostream &os) {
+@@ -1270,6 +1479,7 @@ static bool emitSerializationFns(const RecordKeeper &records, raw_ostream &os) {
    finalizeDispatchDeserializationFn(opcode, dDesFn);
  
    emitExtendedSetDeserializationDispatch(records, dDesFn);
@@ -4917,7 +4391,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
  
    os << "#ifdef GET_SERIALIZATION_FNS\n\n";
    os << serFn.str();
-@@ -1339,6 +1549,87 @@ static mlir::GenRegistration
+@@ -1346,6 +1556,87 @@ static mlir::GenRegistration
  // SPIR-V Availability Impl AutoGen
  //===----------------------------------------------------------------------===//
  
@@ -5005,7 +4479,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
  static void emitAvailabilityImpl(const Operator &srcOp, raw_ostream &os) {
    mlir::tblgen::FmtContext fctx;
    fctx.addSubst("overall", "tblgen_overall");
-@@ -1370,6 +1661,10 @@ static void emitAvailabilityImpl(const Operator &srcOp, raw_ostream &os) {
+@@ -1379,6 +1670,10 @@ static void emitAvailabilityImpl(const Operator &srcOp, raw_ostream &os) {
      StringRef availClassName = availClass.getKey();
      Availability avail = availClass.getValue();
  
@@ -5016,7 +4490,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
      // Generate the implementation method signature.
      os << formatv("{0} {1}::{2}() {{\n", avail.getQueryFnRetType(),
                    srcOp.getCppClassName(), avail.getQueryFnName());
-@@ -1448,6 +1743,19 @@ static void emitAvailabilityImpl(const Operator &srcOp, raw_ostream &os) {
+@@ -1465,6 +1760,19 @@ static void emitAvailabilityImpl(const Operator &srcOp, raw_ostream &os) {
        os << "  }\n";
      }
  
@@ -5036,7 +4510,7 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
      os << "  return tblgen_overall;\n";
      os << "}\n";
    }
-@@ -1460,8 +1768,8 @@ static bool emitAvailabilityImpl(const RecordKeeper &records, raw_ostream &os) {
+@@ -1477,8 +1785,8 @@ static bool emitAvailabilityImpl(const RecordKeeper &records, raw_ostream &os) {
    auto defs = records.getAllDerivedDefinitions("SPIRV_Op");
    for (const auto *def : defs) {
      Operator op(def);
@@ -5048,10 +4522,10 @@ index d42aef47ba0663ff323b8b16f4e65dabb48d2fa5..6c91b074ee7c451e9ee3ce38716480ec
    return false;
  }
 diff --git a/utils/bazel/llvm-project-overlay/mlir/BUILD.bazel b/utils/bazel/llvm-project-overlay/mlir/BUILD.bazel
-index d5601844efcbb925d9acff157c57aea82d125f13..3ca9b35dc68fb31aa06f1e5a1e6e2e16f2739bef 100644
+index c0bff624272012b22c3cbc7b7f0aaaa6e14cc8fd..6893c274a085a0528de11adb4a9776b4421978ca 100644
 --- a/utils/bazel/llvm-project-overlay/mlir/BUILD.bazel
 +++ b/utils/bazel/llvm-project-overlay/mlir/BUILD.bazel
-@@ -7338,6 +7338,14 @@ gentbl_cc_library(
+@@ -7734,6 +7734,14 @@ gentbl_cc_library(
      deps = [":SPIRVOpsTdFiles"],
  )
  
@@ -5066,7 +4540,7 @@ index d5601844efcbb925d9acff157c57aea82d125f13..3ca9b35dc68fb31aa06f1e5a1e6e2e16
  gentbl_cc_library(
      name = "SPIRVAttrUtilsGen",
      tbl_outs = {"include/mlir/Dialect/SPIRV/IR/SPIRVAttrUtils.inc": ["-gen-spirv-attr-utils"]},
-@@ -7392,6 +7400,7 @@ cc_library(
+@@ -7788,6 +7796,7 @@ cc_library(
          ":SPIRVAttributesIncGen",
          ":SPIRVAvailabilityIncGen",
          ":SPIRVCanonicalizationIncGen",
