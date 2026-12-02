@@ -62,10 +62,7 @@ ShapedType convertShapedType(Type type) {
 }
 
 bool requiresBlockScaling(Type type) {
-    if (llvm::isa<OCPInt8Type, tosa::mxint8Type>(type)) {
-        return true;
-    }
-    return llvm::isa<Float4E2M1FNType, Float6E2M3FNType, Float6E3M2FNType>(type);
+    return llvm::isa<MXI8Type, tosa::mxint8Type, Float4E2M1FNType, Float6E2M3FNType, Float6E3M2FNType>(type);
 }
 
 std::vector<int64_t> flagAnyDynamicDims(ArrayRef<int64_t> shape) {

@@ -3,9 +3,9 @@
   "spdxVersion": "SPDX-2.3",
   "name": "ai-ml-sdk-model-converter",
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://spdx.org/spdxdocs/ai-ml-sdk-model-converter-b542102c1898f53edd5e",
+  "documentNamespace": "https://spdx.org/spdxdocs/ai-ml-sdk-model-converter-62a7c32acff6f35a182a",
   "creationInfo": {
-    "created": "2026-10-20T13:51:52Z",
+    "created": "2026-12-02T10:16:41Z",
     "creators": [
       "Organization: Arm Limited",
       "Tool: mlsdk-source-sbom-generator"
@@ -89,7 +89,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0 WITH LLVM-exception",
       "copyrightText": "NOASSERTION",
-      "versionInfo": "03e570bd8d3b3a7947ab2d89a0943d48a99abcef"
+      "versionInfo": "e57b509491748462083cd9069c216e8d09bc846c"
     },
     {
       "SPDXID": "SPDXRef-pybind11",
@@ -109,7 +109,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "Apache-2.0 AND Apache-2.0 WITH LLVM-exception",
       "copyrightText": "NOASSERTION",
-      "versionInfo": "v2026.08.0"
+      "versionInfo": "v2026.11.0"
     }
   ],
   "relationships": [

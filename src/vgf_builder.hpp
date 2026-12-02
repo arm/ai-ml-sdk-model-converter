@@ -115,7 +115,7 @@ class VGFBuilder {
             format = VkFormat::VK_FORMAT_OCPMXFP_32_SFLOAT_BLOCK_FPENCODING_FLOAT6E3M2_ARM;
         } else if (llvm::isa<mlir::Float4E2M1FNType>(mlirType)) {
             format = VkFormat::VK_FORMAT_OCPMXFP_32_SFLOAT_BLOCK_FPENCODING_FLOAT4E2M1_ARM;
-        } else if (llvm::isa<mlir::OCPInt8Type, mlir::tosa::mxint8Type>(mlirType)) {
+        } else if (llvm::isa<mlir::MXI8Type, mlir::tosa::mxint8Type>(mlirType)) {
             format = VkFormat::VK_FORMAT_R8_SFLOAT_FPENCODING_MXINT8_ARM;
         } else {
             return mlir::failure();
