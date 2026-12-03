@@ -129,5 +129,3 @@ include(AddMLIR)
 include_directories(SYSTEM ${LLVM_INCLUDE_DIRS})
 include_directories(SYSTEM ${MLIR_INCLUDE_DIRS})
 include_directories(SYSTEM ${MLIR_MAIN_SRC_DIR})
-
-set(MLIR_TABLEGEN_EXE "mlir-tblgen" CACHE INTERNAL "")
