@@ -28,6 +28,9 @@
 
 ### Build, Packaging & Dependencies
 
+- **Breaking build change.** Source builds now require CMake 3.31 or later
+  and Ninja 1.11 or later. Standalone documentation builds also require
+  CMake 3.31 or later.
 - Updated the bundled LLVM patch to match the internal dependency, enabling
   block-scaled tensors and TOSA import version selection in public builds.
 - Disabled optional LLVM zstd support by default to avoid linking wheels

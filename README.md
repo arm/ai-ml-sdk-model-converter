@@ -94,9 +94,10 @@ dependencies required by the ML SDK Model Converter in
 
 The build system must have:
 
-- C/C++ 17 compiler: GCC, or optionally Clang on Linux and MSVC on Windows®.
-- CMake 3.25 or later.
-- Ninja 1.8.2 or later.
+- C/C++ 17 compiler: GCC or Clang on Linux, Clang on Darwin, or MSVC on
+  Windows®.
+- CMake 3.31 or later.
+- Ninja 1.11 or later.
 - Python 3.11 or later and `uv` 0.13.4. Test and tooling dependencies are
   declared in `pyproject.toml` and locked in `uv.lock`.
 
