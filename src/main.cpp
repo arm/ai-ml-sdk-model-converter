@@ -95,8 +95,8 @@ bool validateCustomOpDomainToOpcode(const std::vector<std::string> &mappings) {
     return false;
 }
 
-void vgfLoggingHandler(logging::LogLevel vgfLogLevel, const std::string &message) {
-    std::string logLevel;
+void vgfLoggingHandler(logging::LogLevel vgfLogLevel, const std::string &message, void *) noexcept {
+    std::string_view logLevel;
     switch (vgfLogLevel) {
     case logging::LogLevel::INFO:
         logLevel = "info";
