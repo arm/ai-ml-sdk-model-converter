@@ -57,10 +57,17 @@ the pipeline from command-line options, parses the input, and runs the passes.
 The command-line driver enables pass verification; parsing or pass failure
 causes conversion to fail.
 
-.. uml:: puml/conversion-pipeline.puml
+Both output paths share normalization and narrowing, then diverge. The prepared
+TOSA path exits before VGF preparation. See `Inputs and deployment boundary`_
+for the FlatBuffer and schema-selected JSON output options.
+
+.. figure:: assets/diagrams/conversion-pipeline.svg
+   :name: mc-conversion-pipeline
    :align: center
    :alt: TOSA input enters common preparation, then branches to TOSA Tools output or VGF preparation, partitioning, upstream LLVM/MLIR graph lowering with downstream experimental changes, and VGF Library encoding.
-   :caption: Model Converter assembles the conversion pipeline from upstream LLVM/MLIR passes, SDK passes, and the new downstream experimental lowering changes.
+   :width: 577.3828125px
+
+   Common preparation diverges into prepared TOSA output or graph and custom-compute VGF packaging.
 
 Input preparation
 ^^^^^^^^^^^^^^^^^
