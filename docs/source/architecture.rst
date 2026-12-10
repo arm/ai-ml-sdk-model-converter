@@ -40,11 +40,13 @@ The application connects model inputs and outputs to its data and uses the
 runtime to manage Vulkan® execution. Model Converter does not allocate device
 resources, create Vulkan® pipelines, or submit commands.
 
-The ``--tosa-flatbuffer`` option selects an alternative output path. It serializes
-the prepared TOSA representation through TOSA Tools before graph-constant
-marking, partitioning, graph lowering, and VGF packaging. The common normalization
-and narrowing stages still run, so this path can change the input representation
-and types. See :doc:`usage` for invocation and options.
+The ``--tosa-flatbuffer`` option selects an alternative output path. TOSA Tools
+serializes the prepared TOSA representation as a binary FlatBuffer, or as JSON
+when ``--tosa-flatbuffer-schema`` supplies a schema. This path exits before
+graph-constant marking, partitioning, graph lowering, and VGF packaging.
+The common normalization and narrowing stages still run, so this path can
+change the input representation and types. See :doc:`usage` for invocation
+and options.
 
 Conversion pipeline
 -------------------
@@ -57,15 +59,17 @@ causes conversion to fail.
 
 .. uml:: puml/conversion-pipeline.puml
    :align: center
-   :alt: TOSA input enters common preparation, then branches to TOSA Tools FlatBuffer output or VGF preparation, partitioning, LLVM/MLIR graph lowering and finalization, and VGF Library encoding.
-   :caption: Principal conversion stages. Model Converter assembles the pipeline; labels identify the implementation responsible for each stage.
+   :alt: TOSA input enters common preparation, then branches to TOSA Tools output or VGF preparation, partitioning, upstream LLVM/MLIR graph lowering with downstream experimental changes, and VGF Library encoding.
+   :caption: Model Converter assembles the conversion pipeline from upstream LLVM/MLIR passes, SDK passes, and the new downstream experimental lowering changes.
 
 Input preparation
 ^^^^^^^^^^^^^^^^^
 
-The common pipeline normalizes integer types to signless MLIR integers, inlines
-dense-resource attributes, and optionally rejects unranked or dynamically shaped
-tensors. Canonicalization simplifies functions before type narrowing and cleans
+The common pipeline normalizes integer types to signless MLIR integers and inlines
+dense-resource attributes. Before canonicalization, ``--require-static-shape``
+requires ranked tensors with statically positive dimensions, including tensors
+in function signatures, operation operands and results, and region arguments.
+Canonicalization simplifies functions before type narrowing and cleans
 up casts and operations afterwards. LLVM/MLIR provides integer normalization,
 canonicalization, and the TOSA narrowing passes; the converter supplies resource
 inlining and the optional shape check.
@@ -129,10 +133,22 @@ graph entry-point interfaces, and infers the required version, capabilities, and
 extensions. Its SPIR-V™ serializer then produces graph module binaries for VGF.
 
 The converter chooses and orders these upstream passes alongside its own
-passes. The SDK also carries a small LLVM patch for the conversion's experimental
-analysis diagnostics, adding to the upstream lowering implementation.
-The checked-out LLVM/MLIR dependency and the SDK's patch together determine the
-behavior used by a build.
+passes. Model Converter carries the new experimental lowering changes in the
+downstream ``patches/llvm.patch`` file, including support for block-scaled tensor
+types and new TOSA instruction-set requirements. When building LLVM from source,
+``MODEL_CONVERTER_APPLY_LLVM_PATCH`` enables patch application by default.
+A build that uses an LLVM dependency with the changes already applied can use
+that dependency directly. The plan is to upstream the new experimental changes
+once all required Vulkan® and SPIR-V™ extensions are public.
+
+With these changes, each graph module selects the earliest registered TOSA
+instruction-set revision that supports its operations and types. Ordinary
+graphs can use ``TOSA.001000.1``. Some combinations require the experimental
+``TOSA.1x.1``, such as mixed F16/F32 ``CONV2D``. Modules without TOSA operations
+omit the TOSA import. For VGF output, ``--target-tosa-version`` sets a ceiling on
+the selected import and causes conversion to fail before writing the VGF if a
+module needs a newer revision. Executing a generated module requires runtime
+support for its selected import, operations, and types.
 
 Resource planning and emission
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -143,6 +159,13 @@ graph and compute segments. It maps these values to resource and binding records
 collects graph-constant references, and adds module and segment records through
 VGF Library's encoder. Graph module bindings and VGF resource metadata describe
 the same interfaces.
+
+For the experimental block-scaled path, the converter encodes one VGF resource
+with a value format and separate block and scale metadata. Block-scaled graph
+constant data contains packed values followed by E8M0 scales. The converter
+rejects sparse block-scaled graph constants, block-scaled aliases, and
+block-scaled resources shared between graph and compute segments. A compute
+segment using a block-scaled resource needs a matching tensor descriptor.
 
 VGF Library owns binary container encoding and writing. Model Converter owns
 the translation from its MLIR sequence to those records and the choice of

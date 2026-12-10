@@ -13,13 +13,13 @@ start
 :Import to TOSA MLIR\nTOSA Tools / MLIR parser;
 :Normalize, check, simplify and narrow\nModel Converter + LLVM/MLIR;
 if (Output format?) then (TOSA)
-  :Serialize TOSA FlatBuffer\nTOSA Tools;
+  :Serialize prepared TOSA as FlatBuffer or JSON\nTOSA Tools;
 else (VGF)
   :Fold constants and assign graph-constant IDs\nLLVM/MLIR;
   :Partition into VGF sequence / segments\nModel Converter;
   :Encode constants and assign graph ABI\nModel Converter + VGF Library;
-  :Lower graph TOSA to SPIR-V™ IR\nLLVM/MLIR;
-  :Finalize graph modules\nLLVM/MLIR;
+  :Lower graph TOSA to SPIR-V™ IR\nUpstream LLVM/MLIR passes plus new downstream experimental changes;
+  :Finalize graph modules, select the TOSA import,\nand enforce its optional ceiling\nLLVM/MLIR with downstream experimental changes;
   :Plan resources and serialize modules\nModel Converter + LLVM/MLIR;
   :Encode and write VGF file\nVGF Library;
 endif
