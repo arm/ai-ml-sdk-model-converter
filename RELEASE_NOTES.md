@@ -9,6 +9,7 @@
 - Fixed tensor shape verification to reject unranked tensors and non-positive
   or dynamic dimensions in function signatures, intermediate values, and nested
   block arguments, even when optional input-name metadata is absent.
+- Fixed unused model inputs being dropped during VGF serialization.
 
 ### Converter & Toolchain
 

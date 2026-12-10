@@ -7,6 +7,7 @@ import subprocess
 import pytest
 import vgfpy
 from model_converter_helpers import converted_mlir
+from vgf_decoder import VK_FORMAT_R8_BOOL_ARM
 from vgf_decoder import VK_FORMAT_R8_SINT
 from vgf_decoder import VK_FORMAT_R16_SINT
 from vgf_decoder import VK_FORMAT_R32_SFLOAT
@@ -109,6 +110,17 @@ def dynamic_abs_mlir():
         exported_name="serving_default",
         body="    %0 = tosa.abs %arg0 : (tensor<?xf32>) -> tensor<?xf32>",
         return_value="%0 : tensor<?xf32>",
+    )
+
+
+def select_unused_condition_mlir():
+    return main_mlir(
+        arguments="%cond: tensor<2xi1>, %x: tensor<2xi8>",
+        result="tensor<2xi8>",
+        entry_inputs="cond,x",
+        entry_outputs="result",
+        body="    %0 = tosa.select %cond, %x, %x : (tensor<2xi1>, tensor<2xi8>, tensor<2xi8>) -> tensor<2xi8>",
+        return_value="%0 : tensor<2xi8>",
     )
 
 
@@ -294,6 +306,22 @@ def inlined_higher_rank_constant_mlir():
                 "constants": [],
             },
             id="dynamic-abs",
+        ),
+        pytest.param(
+            select_unused_condition_mlir(),
+            {
+                "resources": [
+                    (vgfpy.ResourceCategory.Input, VK_FORMAT_R8_BOOL_ARM, [2]),
+                    (vgfpy.ResourceCategory.Input, VK_FORMAT_R8_SINT, [2]),
+                    (vgfpy.ResourceCategory.Output, VK_FORMAT_R8_SINT, [2]),
+                ],
+                "segment_inputs": [(1, 1)],
+                "segment_outputs": [(2, 2)],
+                "model_inputs": [(0, 0, "cond"), (1, 1, "x")],
+                "model_outputs": [(2, 2, "result")],
+                "constants": [],
+            },
+            id="select-unused-condition",
         ),
         pytest.param(
             direct_passthrough_mlir(),

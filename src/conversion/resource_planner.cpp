@@ -349,7 +349,8 @@ LogicalResult ResourcePlanner::appendAttachment(std::vector<SegmentAttachment> &
 
 LogicalResult ResourcePlanner::collectSequenceInputs() {
     for (auto operand : _sequenceOp.getArguments()) {
-        if (failed(ensurePlannedValue(operand, llvm::cast<BlockArgument>(operand).getArgNumber()))) {
+        auto plan = ensurePlannedValue(operand, llvm::cast<BlockArgument>(operand).getArgNumber());
+        if (failed(plan)) {
             return failure();
         }
 
@@ -418,6 +419,15 @@ LogicalResult ResourcePlanner::collectSequenceInputs() {
 
         if (inputWalkResult.wasInterrupted()) {
             return failure();
+        }
+
+        auto &plannedValue = **plan;
+        if (!hasResourceCategory(plannedValue, ResourceCategory::INPUT)) {
+            auto view = getResourceViewFromType(operand, "input", "sequence_input");
+            if (failed(view)) {
+                return failure();
+            }
+            appendResourceRequirement(plannedValue, makeResourceKey(ResourceCategory::INPUT, *view), false);
         }
     }
 
