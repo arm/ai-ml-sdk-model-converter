@@ -112,6 +112,10 @@ Model Converter C++ targets are built without exceptions. The build enforces
 `-fno-exceptions` for GCC and Clang, and disables exceptions for MSVC. Report
 errors through return values and diagnostics when contributing C++ code.
 
+Release builds enable link-time optimization (LTO) for the converter and
+bundled dependencies by default when the toolchain supports it. To disable
+LTO, configure CMake with `-DMODEL_CONVERTER_ENABLE_LTO=OFF`.
+
 ## Building with the script
 
 Arm® provides a python build script to make build configuration options easily
