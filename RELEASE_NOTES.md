@@ -2,7 +2,20 @@
 
 ---
 
-## Unreleased
+## Version 0.12.0 – *Experimental Block-Scaled Tensor Conversion*
+
+### Converter & Toolchain
+
+- Added experimental block-scaled tensor conversion and VGF serialization,
+  including MXFP4, MXFP6 and MXINT8 formats, TOSA-packed constant values,
+  E8M0 scales, and logical and block shapes. Values and scales share one
+  constant resource. Sharing scaled resources between graph and compute
+  segments and scaled alias groups remain unsupported.
+
+### Breaking Changes
+
+- Removed the duplicate `model-converter` Python console-script alias. Use
+  `model_converter` to run Model Converter from a pip installation.
 
 ### Bug Fixes
 
@@ -10,22 +23,6 @@
   or dynamic dimensions in function signatures, intermediate values, and nested
   block arguments, even when optional input-name metadata is absent.
 - Fixed unused model inputs being dropped during VGF serialization.
-
-### Converter & Toolchain
-
-- Added experimental extraction support for block-scaled `tosa.const` values, including
-  TOSA-packed FP4/FP6 payloads, E8M0 scales, formats, and logical and block
-  shapes.
-- Added experimental VGF serialization for block-scaled graph constants, with packed
-  value bytes and scales stored in one constant resource.
-- Experimental: Added graph and compute tensor resource serialization for block-scaled
-  tensors. Sharing a scaled resource between graph and compute segments and scaled alias groups are currently not supported.
-- Experimental support for MXFP4, MXFP6 and MXINT8 block-scaled tensor formats
-
-### Breaking Changes
-
-- Removed the duplicate `model-converter` Python console-script alias. Use
-  `model_converter` to run Model Converter from a pip installation.
 
 ### Build, Packaging & Dependencies
 
