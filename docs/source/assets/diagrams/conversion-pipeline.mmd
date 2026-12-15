@@ -1,0 +1,16 @@
+%% SPDX-FileCopyrightText: Copyright 2026 Arm Limited and/or its affiliates <open-source-office@arm.com>
+%% SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+flowchart TD
+ input["TOSA FlatBuffer or MLIR input"]:::data --> importTosa["Import to TOSA MLIR<br/>TOSA Tools / MLIR parser"]:::sdk
+ importTosa --> prepare["Normalize, check, simplify<br/>and narrow types<br/>Model Converter + LLVM/MLIR"]:::sdk
+ prepare --> output{"Output format?"}:::condition
+ output -->|TOSA| serializeTosa["Serialize prepared TOSA<br/>as FlatBuffer or JSON<br/>TOSA Tools"]:::sdk
+ serializeTosa --> tosaAsset["TOSA FlatBuffer or JSON"]:::data
+ output -->|VGF| fold["Fold constants and assign<br/>graph-constant IDs<br/>LLVM/MLIR"]:::sdk
+ fold --> partition["Partition into graph and<br/>custom-compute VGF segments<br/>Model Converter"]:::sdk
+ partition --> constants["Encode constants and<br/>assign graph ABI<br/>Model Converter + VGF Library"]:::sdk
+ constants --> lowerGraph["Lower graph TOSA to SPIR-V™ IR<br/>Upstream LLVM/MLIR passes +<br/>new downstream experimental changes"]:::sdk
+ lowerGraph --> finalize["Finalize graph modules;<br/>select TOSA import and<br/>enforce its optional ceiling<br/>LLVM/MLIR + downstream changes"]:::sdk
+ finalize --> plan["Plan resources and<br/>serialize modules<br/>Model Converter + LLVM/MLIR"]:::sdk
+ plan --> encode["Encode and write VGF<br/>VGF Library"]:::sdk
+ encode --> vgfAsset["VGF asset"]:::data

@@ -157,8 +157,8 @@ Run build commands with `uv run --no-sync python scripts/build.py` to use the
 locked environment.
 
 To build documentation without configuring or compiling Model Converter, use a
-separate CMake build directory. Ninja, PlantUML, a compatible Java runtime,
-Graphviz, and the locked tooling environment are required:
+separate CMake build directory. CMake, Ninja, and the locked tooling environment
+are required. Documentation uses committed SVG diagrams:
 
 ```bash
 uv sync --locked --no-install-project --no-default-groups --group tooling
@@ -251,7 +251,7 @@ The ML SDK Model Converter is available on PyPI as the [ai-ml-sdk-model-converte
 Install the published package:
 
 ```bash
-pip install ai-ml-sdk-model-converter
+pip install ai-ml-sdk-model-converter==0.12.0
 ```
 
 To build and install the host executable from an ML SDK checkout, run from this

@@ -148,10 +148,30 @@ Assume ordinary float32 tensors with matching shapes and
 ``VK_DESCRIPTOR_TYPE_TENSOR_ARM``, matching the graph tensor descriptors; the
 shader implementation must support those tensor resources.
 
-.. uml:: puml/mixed-segment-example.puml
+.. figure:: assets/diagrams/mixed-segment-example.svg
+   :name: mc-mixed-segment-example
    :align: center
-   :caption: Illustrative graph, compute, graph sequence and shared resources.
    :alt: Graph segment 0 uses module 0 to read MRT 0 and write MRT 1. Compute segment 1 uses module 1 to read MRT 1 and write MRT 2. Graph segment 2 uses module 2 to read MRT 2 and write MRT 3.
+   :width: 320px
+
+   Illustrative graph, compute, graph sequence and four shared MRT resources.
+
+.. list-table:: Compute interface mapping
+   :header-rows: 1
+   :widths: 20 20 35 25
+
+   * - Compute role
+     - Logical binding
+     - Descriptor location
+     - Resource
+   * - Input
+     - 1
+     - set 2, binding 7
+     - MRT 1
+   * - Output
+     - 2
+     - set 2, binding 9
+     - MRT 2
 
 The ordered segments reference module-table entries 0, 1 and 2 respectively;
 module indices identify implementations, while segment positions identify their
@@ -159,13 +179,14 @@ uses. MRT means model resource table. Model input binding 0 refers to MRT 0,
 and model output binding 3 refers to MRT 3. The graph segments use the logical
 bindings associated with their corresponding input and output values.
 
-For the compute segment, logical input binding 1 refers to MRT 1 and logical
-output binding 2 refers to MRT 2. Its descriptor metadata separately maps set 2,
-binding 7 to MRT 1 and set 2, binding 9 to MRT 2. The custom-operation attributes
-``input_0_descriptorset=2``, ``input_0_binding=7``,
-``output_0_descriptorset=2`` and ``output_0_binding=9`` select the descriptor
-locations; those locations are not the logical input/output binding numbers.
+For the compute segment, the table separates logical bindings, descriptor
+locations and resource-table indices. The custom-operation attributes
+``input_0_descriptorset=2`` and ``input_0_binding=7`` select the input row;
+``output_0_descriptorset=2`` and ``output_0_binding=9`` select the output row.
+Those descriptor locations are not the logical input/output binding numbers.
 The same MRT reference connects each producer output to the next consumer input.
+Segment 0 reads MRT 0 and writes MRT 1; the compute segment reads MRT 1 and
+writes MRT 2; segment 2 reads MRT 2 and writes MRT 3.
 
 A resource's category and view requirements can require multiple MRT entries;
 the one-entry-per-edge picture is deliberately simplified. Module and resource
