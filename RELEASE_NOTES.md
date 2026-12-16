@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+### Converter & Toolchain
+
+- Added VGF alias groups for compatible views of one scaled tensor, with
+  matching value format, scale format, and block shape. Incompatible views are
+  rejected before VGF serialization.
+
 ### Bug Fixes
 
 - Fixed conflicting VGF binding IDs when a model returns an input unchanged.

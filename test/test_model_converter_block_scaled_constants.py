@@ -129,6 +129,7 @@ def test_block_scaled_const_payload(
         assert (
             vgf.resources.getCategory(resource_index) == vgfpy.ResourceCategory.Constant
         )
+        assert vgf.resources.getAliasGroupId(resource_index) is None
         assert int(vgf.resources.getVkFormat(resource_index)) == vk_format
         assert list(vgf.resources.getTensorShape(resource_index)) == list(shape)
         config = vgf.resources.getScaledTensorConfigHandle(resource_index)
