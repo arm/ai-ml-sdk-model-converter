@@ -695,6 +695,9 @@ LogicalResult ResourcePlanner::collectSequenceOutputs() {
 
 LogicalResult ResourcePlanner::finalizePlannedValues() {
     for (auto operand : _sequenceOp.getArguments()) {
+        if (isSequenceOutputOperand(operand)) {
+            _resourcePlan.plannedValues[operand].passthroughOutputBinding = _bindingId++;
+        }
         if (finalizePlannedValue(operand).failed()) {
             return failure();
         }
@@ -838,10 +841,12 @@ BindingSlotRef ResourcePlanEncoder::getOrCreateLogicalBindingSlot(Value value, c
 
     auto bindingSlotIt = encodedValue.logicalBindingSlots.find(resourceKey);
     if (bindingSlotIt == encodedValue.logicalBindingSlots.end()) {
-        bindingSlotIt = encodedValue.logicalBindingSlots
-                            .emplace(resourceKey, _vgfBuilder.getEncoder().AddBindingSlot(
-                                                      plan.bindingIndex, getOrCreateResource(value, resourceKey)))
-                            .first;
+        const auto bindingIndex = resourceKey.category == ResourceCategory::OUTPUT
+                                      ? plan.passthroughOutputBinding.value_or(plan.bindingIndex)
+                                      : plan.bindingIndex;
+        const auto resource = getOrCreateResource(value, resourceKey);
+        const auto slot = _vgfBuilder.getEncoder().AddBindingSlot(bindingIndex, resource);
+        bindingSlotIt = encodedValue.logicalBindingSlots.emplace(resourceKey, slot).first;
     }
 
     return bindingSlotIt->second;

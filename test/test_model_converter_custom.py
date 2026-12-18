@@ -1076,12 +1076,20 @@ def test_sequence_input_can_be_returned_as_sequence_output(
         model_converter_exe_path,
         input_passthrough_with_custom_mlir(),
     ) as vgf:
+        model_inputs = vgf.sequence.getModelSequenceInputBindingSlotsHandle()
         model_outputs = vgf.sequence.getModelSequenceOutputBindingSlotsHandle()
         assert vgf.sequence.getBindingsSize(model_outputs) == 2
+        assert vgf.sequence.getBindingSlotBinding(model_inputs, 0) == 0
+        assert vgf.sequence.getBindingSlotBinding(model_outputs, 0) == 3
+        assert vgf.sequence.getBindingSlotBinding(model_outputs, 1) == 2
 
+        input_resource = vgf.sequence.getBindingSlotMrtIndex(model_inputs, 0)
         passthrough_output_resource = vgf.sequence.getBindingSlotMrtIndex(
             model_outputs, 0
         )
+        alias = vgf.resources.getAliasGroupId(input_resource)
+        assert alias is not None
+        assert vgf.resources.getAliasGroupId(passthrough_output_resource) == alias
         custom_output_resource = vgf.sequence.getBindingSlotMrtIndex(model_outputs, 1)
         assert (
             vgf.resources.getCategory(passthrough_output_resource)
