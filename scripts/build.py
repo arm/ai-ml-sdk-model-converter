@@ -156,6 +156,7 @@ class Builder:
             "-B",
             self.build_dir,
             f"-DCMAKE_BUILD_TYPE={self.build_type}",
+            f"-DMODEL_CONVERTER_STRIP_INSTALL={'OFF' if self.enable_sanitizers else 'ON'}",
             f"-DPython_EXECUTABLE={sys.executable}",
             f"-DPython3_EXECUTABLE={sys.executable}",
             "-G",

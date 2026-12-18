@@ -173,6 +173,11 @@ builds documentation.
 You can install the project build artifacts into a specified location by passing
 the option `--install` with the required path.
 
+Linux Release installs strip the converter executable to reduce native archive
+and wheel sizes. The build directory retains the executable with symbols. To
+keep the symbols in a CMake install, configure with
+`-DMODEL_CONVERTER_STRIP_INSTALL=OFF`.
+
 To create an archive containing the build artifacts, pass the `--package-type`
 option with an archive type such as `zip` or `tgz`. Use `--package-dir` to
 choose where the archive is written; by default, packages are written to the

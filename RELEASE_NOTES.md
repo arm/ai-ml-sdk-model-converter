@@ -2,6 +2,13 @@
 
 ---
 
+## Unreleased
+
+### Build, Packaging & Dependencies
+
+- Reduced Linux Release install, archive and wheel sizes by stripping the installed
+  converter. The build directory retains the executable with symbols.
+
 ## Version 0.12.0 – *Experimental Block-Scaled Tensor Conversion*
 
 ### Converter & Toolchain

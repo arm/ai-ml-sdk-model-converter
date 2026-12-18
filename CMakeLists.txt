@@ -38,6 +38,7 @@ endif()
 option(MODEL_CONVERTER_BUILD_TESTS "Build Model Converter tests" OFF)
 option(MODEL_CONVERTER_ENABLE_COVERAGE "Enable coverage build" OFF)
 option(MODEL_CONVERTER_ENABLE_LTO "Enable Link Time Optimization when CMAKE_BUILD_TYPE=Release" ON)
+option(MODEL_CONVERTER_STRIP_INSTALL "Strip the installed Linux Release executable" ON)
 set(MODEL_CONVERTER_LOG_TRACE_MASK "" CACHE STRING "Log trace enable mask")
 
 if(MODEL_CONVERTER_ENABLE_COVERAGE)
@@ -225,7 +226,20 @@ mlsdk_generate_version_header(
 
 add_executable(${MODEL_CONVERTER_NAMESPACE}::model-converter ALIAS model-converter)
 
+include(GNUInstallDirs)
 install(TARGETS model-converter EXPORT ${MODEL_CONVERTER_PACKAGE_NAME}Config)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_STRIP AND MODEL_CONVERTER_STRIP_INSTALL
+    AND NOT MODEL_CONVERTER_ENABLE_COVERAGE)
+    set(installed_converter "$<INSTALL_PREFIX>/")
+    cmake_path(APPEND installed_converter "${CMAKE_INSTALL_BINDIR}" "$<TARGET_FILE_NAME:model-converter>")
+    string(PREPEND installed_converter "\$ENV{DESTDIR}")
+    install(CODE "
+        if($<CONFIG:Release> AND NOT CMAKE_INSTALL_DO_STRIP AND NOT IS_SYMLINK \"${installed_converter}\")
+            execute_process(COMMAND \"${CMAKE_STRIP}\" \"${installed_converter}\" COMMAND_ERROR_IS_FATAL ANY)
+        endif()
+    ")
+endif()
 
 
 if(MODEL_CONVERTER_BUILD_TESTS)
