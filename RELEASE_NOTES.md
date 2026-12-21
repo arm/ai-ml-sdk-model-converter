@@ -18,7 +18,8 @@
 
 - Reduced Linux Release install, archive and wheel sizes by stripping the installed
   converter. The build directory retains the executable with symbols.
-- Enabled link-time optimization for Release builds on all platforms when the toolchain supports it.
+- Enabled link-time optimization by default for Release builds on supported
+  toolchains except MSVC.
 
 ## Version 0.12.0 – *Experimental Block-Scaled Tensor Conversion*
 
