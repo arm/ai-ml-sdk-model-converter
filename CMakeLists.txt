@@ -88,6 +88,15 @@ endif()
 # Definitions
 #############################################################################
 
+if(NOT MODEL_CONVERTER_ENABLE_LTO)
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE OFF)
+elseif(NOT MODEL_CONVERTER_ENABLE_COVERAGE
+        AND NOT DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION
+        AND NOT DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE)
+    include(CheckIPOSupported)
+    check_ipo_supported(RESULT CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE LANGUAGES C CXX)
+endif()
+
 include(flatbuffers)
 include(vgf-lib)
 include(llvm-project)
@@ -103,19 +112,6 @@ endif()
 
 # Make this global - we're building DLLs
 set(CMAKE_POSITION_INDEPENDENT_CODE TRUE)
-
-# LTO/IPO support. Only enable in Release mode
-if(NOT ${CMAKE_BUILD_TYPE} STREQUAL "Debug" AND NOT MODEL_CONVERTER_ENABLE_COVERAGE AND MODEL_CONVERTER_ENABLE_LTO)
-    include(CheckIPOSupported)
-    check_ipo_supported(RESULT MODEL_CONVERTER_LTO_SUPPORTED)
-    if(MODEL_CONVERTER_LTO_SUPPORTED)
-        message(STATUS "Looking for IPO support - Success")
-    else()
-        message(STATUS "Looking for IPO support - Not found")
-    endif()
-else()
-    set(MODEL_CONVERTER_LTO_SUPPORTED OFF)
-endif()
 
 #############################################################################
 # Top level targets, Table Gen Dialect Libraries

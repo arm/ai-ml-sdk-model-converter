@@ -12,6 +12,7 @@
 
 - Reduced Linux Release install, archive and wheel sizes by stripping the installed
   converter. The build directory retains the executable with symbols.
+- Enabled link-time optimization for Release builds on all platforms when the toolchain supports it.
 
 ## Version 0.12.0 – *Experimental Block-Scaled Tensor Conversion*
 
