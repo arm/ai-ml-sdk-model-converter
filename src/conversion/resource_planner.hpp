@@ -97,6 +97,7 @@ struct DescriptorBindingKey {
 struct PlannedValue {
     uint32_t bindingIndex = 0;
     bool bindingAssigned = false;
+    std::optional<uint32_t> passthroughOutputBinding;
     std::vector<int64_t> shape;
     std::vector<ResourceKey> resourceOrder;
     std::optional<ResourceKey> producerResource;

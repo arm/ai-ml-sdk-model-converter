@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### Bug Fixes
+
+- Fixed conflicting VGF binding IDs when a model returns an input unchanged.
+
 ### Build, Packaging & Dependencies
 
 - Reduced Linux Release install, archive and wheel sizes by stripping the installed
