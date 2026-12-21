@@ -281,13 +281,19 @@ module attributes {{
 """
 
 
-def tensor_shader_placeholder_mlir(element_type, value_format):
+def tensor_shader_placeholder_mlir(
+    element_type,
+    value_format,
+    *,
+    input_descriptor_type="VK_DESCRIPTOR_TYPE_TENSOR_ARM",
+    output_descriptor_type="VK_DESCRIPTOR_TYPE_TENSOR_ARM",
+):
     data_type = f"tensor<64x{element_type}>"
     return f"""
 module {{
   vgf.sequence @main(%input: {data_type}) -> {data_type} {{
     vgf.segment @compute_segment(%arg0: {data_type}) -> {data_type} attributes {{segment_id = 0 : ui32, segment_type = 1 : i32}} {{
-      %shader = vgf.shader_placeholder(%arg0) <shader_name = "tensor_shader", entry_point = "main", input_bindings = [0], output_bindings = [1], input_descriptor_sets = [0], output_descriptor_sets = [0], input_vk_descriptor_types = ["VK_DESCRIPTOR_TYPE_TENSOR_ARM"], output_vk_descriptor_types = ["VK_DESCRIPTOR_TYPE_TENSOR_ARM"], input_vk_formats = ["{value_format}"], output_vk_formats = ["{value_format}"], workgroup_sizes = [1, 1, 1]> : ({data_type}) -> {data_type}
+      %shader = vgf.shader_placeholder(%arg0) <shader_name = "tensor_shader", entry_point = "main", input_bindings = [0], output_bindings = [1], input_descriptor_sets = [0], output_descriptor_sets = [0], input_vk_descriptor_types = ["{input_descriptor_type}"], output_vk_descriptor_types = ["{output_descriptor_type}"], input_vk_formats = ["{value_format}"], output_vk_formats = ["{value_format}"], workgroup_sizes = [1, 1, 1]> : ({data_type}) -> {data_type}
       vgf.segment_output %shader : {data_type}
     }}
     %result = vgf.run_segment @compute_segment : (%input) ({data_type}) -> {data_type} {{segment_id = 0 : ui32}}
@@ -453,14 +459,54 @@ def test_scaled_compute_resources(
             )
 
 
+def test_scaled_alias_resources(model_converter_exe_path):
+    with converted_mlir(
+        model_converter_exe_path,
+        scaled_passthrough_mlir(alias_input_output=True),
+    ) as vgf:
+        scaled_resources = []
+        for index in range(vgf.resources.size()):
+            config = vgf.resources.getScaledTensorConfigHandle(index)
+            if config is not None:
+                scaled_resources.append((index, config))
+
+        assert len(scaled_resources) == 2
+        aliases = {
+            vgf.resources.getAliasGroupId(index) for index, _ in scaled_resources
+        }
+        assert len(aliases) == 1
+        assert None not in aliases
+
+        categories = {vgf.resources.getCategory(index) for index, _ in scaled_resources}
+        assert categories == {
+            vgfpy.ResourceCategory.Input,
+            vgfpy.ResourceCategory.Output,
+        }
+        for index, config in scaled_resources:
+            assert (
+                int(vgf.resources.getVkFormat(index))
+                == VK_FORMAT_R8_SFLOAT_FPENCODING_FLOAT8E4M3_ARM
+            )
+            assert list(vgf.resources.getScaledTensorConfigBlockShape(config)) == [32]
+            assert (
+                vgf.resources.getScaledTensorConfigScaleFormat(config)
+                == vgfpy.ScaleFormat.E8M0
+            )
+
+        ordinary_resources = [
+            index
+            for index in range(vgf.resources.size())
+            if vgf.resources.getScaledTensorConfigHandle(index) is None
+        ]
+        assert ordinary_resources
+        assert all(
+            vgf.resources.getAliasGroupId(index) is None for index in ordinary_resources
+        )
+
+
 @pytest.mark.parametrize(
     "mlir, diagnostic",
     [
-        pytest.param(
-            scaled_passthrough_mlir(alias_input_output=True),
-            "block-scaled tensor resource alias groups are not supported",
-            id="scaled-alias",
-        ),
         pytest.param(
             scaled_passthrough_mlir(scale_type="f32"),
             "unsupported scale type",
@@ -470,6 +516,23 @@ def test_scaled_compute_resources(
             scaled_passthrough_mlir(block=4294967296, size=4294967296),
             "scaled tensor block dimension exceeds VGF uint32 range",
             id="block-dimension-overflow",
+        ),
+        pytest.param(
+            tensor_shader_placeholder_mlir(
+                scaled_element_type("f8E4M3FN"),
+                "VK_FORMAT_R8_SFLOAT_FPENCODING_FLOAT8E5M2_ARM",
+            ),
+            "block-scaled tensor compute resource value format does not match its tensor value type",
+            id="scaled-value-format-mismatch",
+        ),
+        pytest.param(
+            tensor_shader_placeholder_mlir(
+                scaled_element_type("f8E4M3FN"),
+                "VK_FORMAT_R8_SFLOAT_FPENCODING_FLOAT8E4M3_ARM",
+                input_descriptor_type="VK_DESCRIPTOR_TYPE_STORAGE_IMAGE",
+            ),
+            "block-scaled tensor compute resources require a tensor descriptor",
+            id="scaled-image-view",
         ),
         pytest.param(
             scaled_mixed_segment_mlir(),

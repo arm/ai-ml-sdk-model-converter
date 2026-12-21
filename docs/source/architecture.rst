@@ -234,8 +234,12 @@ constant data contains packed values followed by E8M0 scales. Model Converter
 rejects the following:
 
 - Sparse block-scaled graph constants.
-- Block-scaled aliases.
+- Block-scaled alias groups whose views have incompatible scaled metadata,
+  contain a constant, or mix tensor and image resources.
 - Block-scaled resources shared between graph and compute segments.
+
+Compatible tensor views of one block-scaled value share an alias group and
+carry the same value format, scale format, and block shape.
 
 A compute segment that uses a block-scaled resource requires a
 ``VK_DESCRIPTOR_TYPE_TENSOR_ARM`` descriptor and a Vulkan® format that matches

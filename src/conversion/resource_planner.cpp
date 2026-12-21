@@ -726,10 +726,27 @@ LogicalResult ResourcePlanner::finalizePlannedValue(Value value) {
         return success();
     }
 
-    if (plan.resourceOrder.size() > 1 && llvm::any_of(plan.resourceOrder, [](const ResourceKey &key) {
-            return key.view.scaledTensorConfig.has_value();
-        })) {
-        return _sequenceOp.emitError("block-scaled tensor resource alias groups are not supported");
+    const auto scaledResource =
+        std::find_if(plan.resourceOrder.begin(), plan.resourceOrder.end(),
+                     [](const ResourceKey &key) { return key.view.scaledTensorConfig.has_value(); });
+    if (plan.resourceOrder.size() > 1 && scaledResource != plan.resourceOrder.end()) {
+        const auto scaledFormat = scaledResource->view.vkFormat;
+        const auto &scaledConfig = scaledResource->view.scaledTensorConfig;
+        for (const auto &resource : plan.resourceOrder) {
+            if (resource.category == ResourceCategory::CONSTANT) {
+                return _sequenceOp.emitError("block-scaled tensor alias groups cannot contain constant resources");
+            }
+            if (resource.view.descriptorType != DESCRIPTOR_TYPE_TENSOR_ARM) {
+                return _sequenceOp.emitError("block-scaled tensor alias groups must contain only tensor resources");
+            }
+            if (resource.view.vkFormat != scaledFormat) {
+                return _sequenceOp.emitError("block-scaled tensor alias group members must use matching value formats");
+            }
+            if (!(resource.view.scaledTensorConfig == scaledConfig)) {
+                return _sequenceOp.emitError(
+                    "block-scaled tensor alias group members must use matching scale formats and block shapes");
+            }
+        }
     }
     if (plan.resourceOrder.size() > 1 && !plan.aliasGroupId.has_value()) {
         assert(_nextAliasGroupId != INVALID_ALIAS_GROUP_ID && "exhausted alias group ids");
